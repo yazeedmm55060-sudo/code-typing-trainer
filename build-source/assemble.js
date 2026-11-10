@@ -72,7 +72,13 @@ const desk = fs.readFileSync(path.join(here, 'desk.js'), 'utf8');
 const i18nSrc = 'const I18N_SRC=' + JSON.stringify(fs.readFileSync(path.join(root, 'assets', 'i18n.js'), 'utf8')).replace(/<\//g, '<\\/') + ';\n';
 const p3 = i18nSrc + 'const P3=' + JSON.stringify(stages).replace(/<\//g, '<\\/') + ';\nconst PARTS_KEEP=' + keep + ';\n';
 const tpl = fs.readFileSync(path.join(here, 'tpl.html'), 'utf8');
-fs.writeFileSync(path.join(root, 'three-lines-trainer.html'), tpl.replace('/*DATA*/', () => data + '\n' + p3 + desk).replace('__LOGO_DATA__', () => 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'assets', 'favicon.png')).toString('base64')));
+// A local secret shared by the trainer page and trainer-runner.js, so other websites cannot drive the runner.
+// Kept in .runner-key (not in git) so it stays the same across rebuilds.
+const keyFile = path.join(root, '.runner-key');
+if (!fs.existsSync(keyFile)) fs.writeFileSync(keyFile, require('crypto').randomBytes(16).toString('hex'));
+const runKey = fs.readFileSync(keyFile, 'utf8').trim();
+if (!/^[0-9a-f]{32}$/.test(runKey)) throw new Error('.runner-key must hold 32 hex characters');
+fs.writeFileSync(path.join(root, 'three-lines-trainer.html'), tpl.replace('__RUN_KEY__', () => runKey).replace('/*DATA*/', () => data + '\n' + p3 + desk).replace('__LOGO_DATA__', () => 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'assets', 'favicon.png')).toString('base64')));
 console.log('stages', stages.length, 'lines', stages.reduce((n, s) => n + s.l.length, 0), 'chars', newStream.length, 'keep', keep);
 
 // Complete deployable copy, independent of the typing trainer.

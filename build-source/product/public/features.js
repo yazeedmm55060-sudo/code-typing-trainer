@@ -8,13 +8,16 @@ let returningUnit = null;
 let checkedImport = null;
 
 const baseRefresh = refresh;
-const baseDrawParts = drawParts;
 const baseDrawLots = drawLots;
 const baseDrawRequests = drawRequests;
 
 function sameOptions(target, source) {
+  if (target.dataset.key === source.dataset.key && target.options.length === source.options.length) {
+    return;
+  }
   const chosen = target.value;
   target.innerHTML = source.innerHTML;
+  target.dataset.key = source.dataset.key || "";
   if (chosen) {
     target.value = chosen;
   }
@@ -38,15 +41,53 @@ refresh = async function () {
   }
 };
 
-drawParts = function (parts) {
-  partList = parts;
-  baseDrawParts(parts);
-  [...$("parts").children].forEach((row, index) => {
-    const part = parts[index];
+// A real catalogue has tens of thousands of parts. The table shows the first 500 that match
+// the inventory search, and the part lists are rebuilt only when a part or its free stock changes.
+const INVENTORY_LIMIT = 500;
+
+function drawInventory() {
+  const term = $("invSearch").value.trim().toLowerCase();
+  const shown = term ? partList.filter((part) => (part.number + " " + part.name + " " + part.supplier + " " + part.ata).toLowerCase().includes(term)) : partList;
+  const rows = document.createDocumentFragment();
+  shown.slice(0, INVENTORY_LIMIT).forEach((part) => {
+    const row = document.createElement("tr");
+    if (part.available <= part.minimum) {
+      row.className = "low";
+    }
+    [part.number, part.name, part.ata, part.condition, part.on_hand + " " + part.unit, part.reserved, part.available, part.on_order, part.minimum, part.unit_cost.toLocaleString()].forEach((value) => cell(row, value));
+    const expiry = cell(row, part.next_expiry ? formatDate(part.next_expiry).slice(0, 10) : "-");
+    if (part.next_expiry && part.next_expiry < Date.now() + 90 * DAY) {
+      expiry.className = "expiring";
+    }
+    cell(row, part.supplier);
     cell(row, featureData.alternates[part.id] || "-");
     cell(row, featureData.inRepair[part.id] || "-");
+    rows.append(row);
   });
+  $("parts").textContent = "";
+  $("parts").append(rows);
+  $("invNote").textContent = "Showing " + Math.min(INVENTORY_LIMIT, shown.length) + " of " + shown.length + " parts. Search to narrow the list.";
+  $("invNote").hidden = shown.length <= INVENTORY_LIMIT;
+}
+
+drawParts = function (parts) {
+  partList = parts;
+  drawInventory();
+  const key = parts.map((part) => part.id + ":" + part.available + ":" + part.number + ":" + part.name).join("|");
+  if ($("part").dataset.key !== key) {
+    const options = document.createDocumentFragment();
+    parts.forEach((part) => options.append(new Option(part.number + " - " + part.name + " (" + part.available + " free)", part.id)));
+    $("part").textContent = "";
+    $("part").append(options);
+    $("part").dataset.key = key;
+  }
 };
+
+let inventoryTimer = null;
+$("invSearch").addEventListener("input", () => {
+  clearTimeout(inventoryTimer);
+  inventoryTimer = setTimeout(drawInventory, 200);
+});
 
 drawLots = function (lots) {
   baseDrawLots(lots);

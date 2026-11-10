@@ -421,6 +421,8 @@ body.big-preview .crumbs{display:none}
 const COMPANY='3Lines';
 const OFFICIAL_LOGO='__LOGO_DATA__';
 const RUN='http://127.0.0.1:5050';
+// The runner only obeys pages that know this key, so other websites cannot drive it.
+const RUN_KEY='__RUN_KEY__';
 /*DATA*/
 const $=i=>document.getElementById(i);
 const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
@@ -557,7 +559,7 @@ function treeUI(){const k=PROJECTS.map(p=>{const s=loadSt(p);return p.id+Math.ro
   b.onclick=()=>{b.blur();if(p!==cur)openProject(p)};li.append(b);const rp=document.createElement('button');rp.className='frun';rp.textContent='▶';rp.title='شغّل مشروع '+p.name+' كامل';rp.setAttribute('aria-label',rp.title);rp.onclick=()=>{rp.blur();runProject(p)};li.append(rp);t.append(li);
   if(p===cur){const shown=[...p.files];if(p.ready!=null)shown.push('style.css');shown.push(...(p.extra||[]));shown.forEach(f=>{const l=document.createElement('li'),[x,c]=extOf(f),ready=(p.ready!=null&&f==='style.css')||(p.extra||[]).includes(f);l.className='file'+(f===curFile?' open':'');l.innerHTML='<span class="ext '+c+'">'+esc(x)+'</span>'+f+(ready?'<span class="tagf" dir="rtl">جاهز</span>':'');l.onclick=()=>{if(ready)say('هذا ملف جاهز ولا تحتاج تكتبه');else viewFile(f)};if(!ready){const rf=document.createElement('button');rf.className='frun';rf.textContent='▶';rf.title='شغّل '+f;rf.setAttribute('aria-label',rf.title);rf.onclick=e=>{e.stopPropagation();rf.blur();runListedFile(f)};l.append(rf)}t.append(l)})}})}
 function openProject(p){
- if(fullRun){if(cur.backend)fetch(RUN+'/__stop-full',{method:'POST',body:'{}'}).catch(()=>{});$('previewLive').removeAttribute('src');fullRun=false;setRunLabel()}
+ if(fullRun){if(cur.backend)fetch(RUN+'/__stop-full?k='+RUN_KEY,{method:'POST',body:'{}'}).catch(()=>{});$('previewLive').removeAttribute('src');fullRun=false;setRunLabel()}
  picked=null;lastSnap=null;undoStack=[];pendingErase=null;$('eraseBar').hidden=true;viewing=null;$('viewBar').hidden=true;cur=p;P=p.P;STYLE=p.ready;KEY=p.key;lastSync=null;chipStage=-1;logSeen=0;$('vTerm').textContent='';
  ['pTerm','pApi'].forEach(i=>{$(i).hidden=!p.backend});showPanel(p.backend?'api':'prev');
  st=blank();try{Object.assign(st,JSON.parse(lsGet(p.key))||{})}catch(e){}
@@ -656,7 +658,7 @@ async function startFull(mode){runMode=mode||'all';runningFile=curFile;
  document.body.classList.remove('no-panel');$('tPanel').setAttribute('aria-pressed',true);showPanel('prev');
  if(!cur.backend){fullRun=true;setRunLabel();$('previewLive').hidden=true;$('pMsg').hidden=true;$('preview').hidden=false;$('preview').srcdoc=page(cur,text.length,true);runLabel='المشروع الكامل يعمل، وتقدمك ما تغير';$('pState').textContent=runLabel;return}
  $('pState').textContent='جاري تشغيل المشروع الكامل';$('bRun').disabled=true;$('bRunFile').disabled=true;
- let reached=false;try{const r=await fetch(RUN+'/__run-full',{method:'POST',body:'{}'});reached=true;if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||'run')}
+ let reached=false;try{const r=await fetch(RUN+'/__run-full?k='+RUN_KEY,{method:'POST',body:'{}'});reached=true;if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||'run')}
   fullRun=true;aToken='';setRunLabel();$('preview').hidden=true;$('pMsg').hidden=true;$('previewLive').hidden=false;$('previewLive').src='http://localhost:4001/?v='+Date.now();runLabel='المشروع الكامل يعمل، وتقدمك ما تغير';$('pState').textContent=runLabel}
  catch(e){fullRun=false;setRunLabel();$('preview').hidden=true;$('previewLive').hidden=true;$('pMsg').hidden=false;if(reached){$('pMsg').textContent='ما اشتغل المشروع الكامل. التفاصيل في تبويب TERMINAL، وجرّب Run All مرة ثانية.';$('pState').textContent='تعذر التشغيل';$('pTerm').hidden=false}else{$('pMsg').textContent='شغّل البرنامج من ملف start-trainer.cmd عشان يشتغل الخادم.';$('pState').textContent='الخادم غير متصل'}}finally{$('bRun').disabled=false;$('bRunFile').disabled=false}}
 function fileText(f){return typedOf(cur,text.length,f)}
@@ -671,10 +673,10 @@ async function runFile(){
  if(f.endsWith('.html')){if(cur.ready!=null)showFilePage(page(cur,text.length,true),'تشغيل '+f+' كامل، وتقدمك ما تغير');else showFilePage(fileOnlyHtml(''),'تشغيل '+f+': الهيكل فقط، بدون تنسيق أو JavaScript');return}
  if(!cur.backend||f==='server.js'||f.startsWith('public/')){await startFull('file');if(fullRun){runLabel=f+' يحتاج بقية المشروع، فشغلته معها';$('pState').textContent=runLabel}return}
  showPanel('term');termLine('> node '+f);$('bRunFile').disabled=true;
- try{const r=await fetch(RUN+'/__run-file',{method:'POST',body:JSON.stringify({file:f})});const d=await r.json();if(d.output)termLine(d.output.trim());termLine(d.code===0?'الملف اشتغل وانتهى بدون أخطاء':'انتهى بخطأ، رمز '+d.code)}
+ try{const r=await fetch(RUN+'/__run-file?k='+RUN_KEY,{method:'POST',body:JSON.stringify({file:f})});const d=await r.json();if(d.output)termLine(d.output.trim());termLine(d.code===0?'الملف اشتغل وانتهى بدون أخطاء':'انتهى بخطأ، رمز '+d.code)}
  catch(e){termLine('شغّل البرنامج من ملف start-trainer.cmd أولًا.')}$('bRunFile').disabled=false}
 async function stopFull(){fullRun=false;aToken='';setRunLabel();
- if(cur.backend){try{await fetch(RUN+'/__stop-full',{method:'POST',body:'{}'})}catch(e){}$('previewLive').removeAttribute('src');lastSync=null}
+ if(cur.backend){try{await fetch(RUN+'/__stop-full?k='+RUN_KEY,{method:'POST',body:'{}'})}catch(e){}$('previewLive').removeAttribute('src');lastSync=null}
  preview()}
 function setViewBar(text,canStart){$('viewBar').hidden=false;$('viewText').textContent=text;$('viewStart').hidden=!canStart;$('status').textContent='وضع العرض: شغلك محفوظ'}
 function rowTop(index){const c=$('code');c.scrollTop+=rows[index].getBoundingClientRect().top-c.getBoundingClientRect().top-20}
@@ -690,7 +692,7 @@ function preview(){
  if(!cur.backend){$('preview').hidden=false;$('previewLive').hidden=true;$('pMsg').hidden=true;$('preview').srcdoc=page(cur,st.pos,true)||' ';$('pState').textContent='مشروعك الآن، ويتحدث مع تقدمك';return}
  const s=st.pos>=text.length?'end':stageAt[st.pos];if(s===lastSync)return;lastSync=s;syncRunner()}
 async function syncRunner(){
- try{const r=await fetch(RUN+'/__sync',{method:'POST',body:JSON.stringify({pos:st.pos})});runnerUp=r.ok}catch(e){runnerUp=false}
+ try{const r=await fetch(RUN+'/__sync?k='+RUN_KEY,{method:'POST',body:JSON.stringify({pos:st.pos})});runnerUp=r.ok}catch(e){runnerUp=false}
  liveState();if(runnerUp&&st.pos>=frontAt(cur))setTimeout(()=>{if(cur.backend&&!fullRun)$('previewLive').src='http://localhost:4000/?v='+Date.now()},1400)}
 function liveState(){
  if(fullRun)return;
@@ -701,12 +703,12 @@ function showPanel(v){[['prev','pPrev','vPrev'],['term','pTerm','vTerm'],['api',
 function apiChips(si){if(!cur.backend||si===chipStage)return;chipStage=si;const a=$('aTry');a.textContent='';let tr=[];for(let i=si;i>=0&&!tr.length;i--)tr=P[i].tr||[];
  tr.forEach(t=>{const b=document.createElement('button');b.textContent=t.m+' '+t.p;b.onclick=()=>{b.blur();$('aMethod').value=t.m;$('aPath').value=t.p;$('aBody').value=t.b;apiSend()};a.append(b)})}
 async function apiSend(){const method=$('aMethod').value,path=$('aPath').value.trim();$('aOut').textContent='...';
- try{const r=await fetch(RUN+'/__api',{method:'POST',body:JSON.stringify({method,path,body:$('aBody').value,token:aToken,full:fullRun})});const d=await r.json();
+ try{const r=await fetch(RUN+'/__api?k='+RUN_KEY,{method:'POST',body:JSON.stringify({method,path,body:$('aBody').value,token:aToken,full:fullRun})});const d=await r.json();
   let txt=d.text||d.error||'';try{const j=JSON.parse(txt);if(path==='/api/login'&&j.token)aToken=j.token;txt=JSON.stringify(j,null,2)}catch(e){}
   $('aOut').textContent='HTTP '+(d.status||r.status)+'\n'+txt}
  catch(e){$('aOut').textContent='شغّل البرنامج من ملف start-trainer.cmd أولًا.'}}
 async function pollLogs(){if(!cur||!cur.backend)return;
- try{const r=await fetch(RUN+'/__logs?since='+logSeen);const d=await r.json();
+ try{const r=await fetch(RUN+'/__logs?k='+RUN_KEY+'&since='+logSeen);const d=await r.json();
   if(!runnerUp){runnerUp=true;lastSync=null;preview()}
   if(d.logs.length){const t=$('vTerm');t.textContent+=d.logs.join('\n')+'\n';t.scrollTop=t.scrollHeight}logSeen=d.count;
   $('pState').textContent=fullRun?runLabel:d.installing?'جاري تثبيت المكتبات':d.running?'الخادم يعمل على المنفذ 4000':'الخادم مرتبط'}

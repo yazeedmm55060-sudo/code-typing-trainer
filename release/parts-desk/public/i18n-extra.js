@@ -24,7 +24,7 @@ window.PD_AR_EXTRA = {
     'اختر نوع البيانات، ونزّل القالب، واملأه في Excel، ثم افحص الملف. لا يُحفظ شيء حتى تكون كل الصفوف صحيحة وتضغط استيراد.',
   'Import type': 'نوع الاستيراد', 'Parts': 'القطع', 'Download template': 'تنزيل القالب', 'File': 'الملف', 'Check file': 'فحص الملف',
   'Row': 'الصف', 'Problem': 'المشكلة', 'Check the file first': 'افحص الملف أولًا', 'Choose a CSV or Excel file': 'اختر ملف CSV أو Excel',
-  'The file is too large': 'الملف كبير جدًا', 'Download failed. Sign in again.': 'فشل التنزيل. سجّل الدخول مرة أخرى.', 'Could not read the file': 'تعذرت قراءة الملف',
+  'The file is too large': 'الملف كبير جدًا', 'The file is too large or damaged': 'الملف كبير جدًا أو تالف', 'Download failed. Sign in again.': 'فشل التنزيل. سجّل الدخول مرة أخرى.', 'Could not read the file': 'تعذرت قراءة الملف',
   'Choose two different parts': 'اختر قطعتين مختلفتين', 'These parts are already linked': 'القطعتان مربوطتان من قبل',
   'Write the approval reference, for example the IPC or service bulletin': 'اكتب مرجع الاعتماد، مثل IPC أو نشرة الخدمة',
   'Link not found': 'الربط غير موجود', 'Only submitted requests can change part': 'تغيير القطعة للطلبات المقدمة فقط',
@@ -46,7 +46,8 @@ window.PD_AR_EXTRA = {
   'lead_days must be a whole number from 1 to 3650': 'أيام التوريد رقم صحيح من 1 إلى 3650', 'quantity must be a whole number 1 or more': 'الكمية رقم صحيح 1 أو أكثر',
   'lot_number, certificate and bin are required': 'رقم الدفعة والشهادة والرف مطلوبة', 'expiry_date must look like 2027-12-31': 'تاريخ الانتهاء بالشكل 2027-12-31',
   'two_way must be yes or no': 'two_way تكون yes أو no', 'note is required, for example the IPC or service bulletin': 'الملاحظة مطلوبة، مثل IPC أو نشرة الخدمة',
-  'This pair is repeated in the file': 'هذا الزوج مكرر في الملف'
+  'This pair is repeated in the file': 'هذا الزوج مكرر في الملف',
+  'Search part number, description or supplier': 'ابحث برقم القطعة أو الوصف أو المورد'
 };
 
 window.PD_PATTERNS_EXTRA = [
@@ -73,6 +74,7 @@ window.PD_PATTERNS_EXTRA = [
   [/^All (\d+) rows are correct\. Press Import to save them\.$/, 'كل الصفوف ($1) صحيحة. اضغط استيراد لحفظها.'],
   [/^Missing columns: (.+)\. Download the template to see the layout\.$/, 'أعمدة ناقصة: $1. نزّل القالب لمعرفة الترتيب.'],
   [/^This unit belongs to station (\w+)$/, 'هذه القطعة تتبع المحطة $1'],
+  [/^Showing (\d+) of (\d+) parts\. Search to narrow the list\.$/, 'يُعرض $1 من $2 قطعة. استخدم البحث لتضييق القائمة.'],
   [/^Missing (.+)$/, 'ناقص: $1'],
   [/^Part (.+) already exists$/, 'القطعة $1 موجودة من قبل'],
   [/^Part (.+) is repeated in the file$/, 'القطعة $1 مكررة في الملف'],

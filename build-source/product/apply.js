@@ -28,6 +28,121 @@ const patches = [
   },
   {
     file: "server.js",
+    why: "speed: stock figures in one pass per table instead of one scan per part (20,000 parts took minutes)",
+    find: `function partRows() {
+  const now = Date.now();
+  const rows = db.prepare(\`
+    SELECT parts.*,
+      COALESCE((SELECT SUM(quantity) FROM lots WHERE part_id = parts.id AND \${usable}), 0) AS on_hand,
+      COALESCE((SELECT SUM(quantity) FROM requests WHERE part_id = parts.id AND status = 'Approved'), 0) AS reserved,
+      COALESCE((SELECT SUM(quantity - received) FROM purchase_orders WHERE part_id = parts.id AND status = 'Open'), 0) AS on_order,
+      (SELECT MIN(expires_at) FROM lots WHERE part_id = parts.id AND quantity > 0 AND \${usable}) AS next_expiry,
+      (SELECT COALESCE(SUM(issues.quantity), 0) FROM issues JOIN lots ON lots.id = issues.lot_id WHERE lots.part_id = parts.id AND issues.at > ?) AS used_90
+    FROM parts ORDER BY number
+  \`).all(now, now, now - 90 * DAY);
+`,
+    replace: `function partRows() {
+  const now = Date.now();
+  const rows = db.prepare(\`
+    WITH stock AS (
+      SELECT part_id, SUM(quantity) AS on_hand, MIN(CASE WHEN quantity > 0 THEN expires_at END) AS next_expiry
+      FROM lots WHERE \${usable} GROUP BY part_id
+    ), held AS (
+      SELECT part_id, SUM(quantity) AS reserved FROM requests WHERE status = 'Approved' GROUP BY part_id
+    ), ordered AS (
+      SELECT part_id, SUM(quantity - received) AS on_order FROM purchase_orders WHERE status = 'Open' GROUP BY part_id
+    ), used AS (
+      SELECT lots.part_id, SUM(issues.quantity) AS used_90 FROM issues JOIN lots ON lots.id = issues.lot_id WHERE issues.at > ? GROUP BY lots.part_id
+    )
+    SELECT parts.*,
+      COALESCE(stock.on_hand, 0) AS on_hand,
+      COALESCE(held.reserved, 0) AS reserved,
+      COALESCE(ordered.on_order, 0) AS on_order,
+      stock.next_expiry,
+      COALESCE(used.used_90, 0) AS used_90
+    FROM parts
+    LEFT JOIN stock ON stock.part_id = parts.id
+    LEFT JOIN held ON held.part_id = parts.id
+    LEFT JOIN ordered ON ordered.part_id = parts.id
+    LEFT JOIN used ON used.part_id = parts.id
+    ORDER BY parts.number
+  \`).all(now, now - 90 * DAY);
+`
+  },
+  {
+    file: "server.js",
+    why: "speed: the dashboard reuses one stock calculation instead of two",
+    find: "function reorderList() {\n  return partRows().map((part) => {\n",
+    replace: "function reorderList(rows = partRows()) {\n  return rows.map((part) => {\n"
+  },
+  {
+    file: "server.js",
+    why: "speed: the dashboard counts open requests in SQL instead of loading every request ever made",
+    find: '  const rows = db.prepare("SELECT * FROM requests").all().map(present);\n  const open = rows.filter((row) => row.status === "Submitted" || row.status === "Approved");\n',
+    replace: '  const rows = db.prepare("SELECT id, priority, status, opened_at FROM requests WHERE status IN (\'Submitted\', \'Approved\')").all().map(present);\n  const open = rows;\n  const issuedTotal = db.prepare("SELECT COUNT(*) AS total FROM requests WHERE status = \'Issued\'").get().total;\n'
+  },
+  {
+    file: "server.js",
+    why: "speed: issued count from SQL",
+    find: '    issued: rows.filter((row) => row.status === "Issued").length,\n',
+    replace: "    issued: issuedTotal,\n"
+  },
+  {
+    file: "server.js",
+    why: "speed: reuse the stock rows",
+    find: "    reorder: reorderList().length,\n",
+    replace: "    reorder: reorderList(parts).length,\n"
+  },
+  {
+    file: "server.js",
+    why: "speed: purchase order list keeps every open order and the latest closed ones",
+    find: "    FROM purchase_orders JOIN parts ON parts.id = part_id ORDER BY status = 'Closed', expected_at`).all();\n",
+    replace: "    FROM purchase_orders JOIN parts ON parts.id = part_id\n    ORDER BY status = 'Closed', CASE WHEN status = 'Closed' THEN -received_at ELSE expected_at END LIMIT 1000`).all();\n"
+  },
+  {
+    file: "server.js",
+    why: "fix: ids like 0x10 or 1e3 were read as numbers",
+    find: "  const number = Number(value);\n  return Number.isInteger(number) && number > 0 && number <= 1000000 ? number : null;\n",
+    add_before: "  if (typeof value === \"string\" && !/^\\s*\\d+\\s*$/.test(value)) {\n    return null;\n  }\n"
+  },
+  {
+    file: "server.js",
+    why: "fix: a cycle count of true or an empty text was read as 1 or 0",
+    find: "  const counted = Number(req.body?.counted);\n",
+    replace: "  const rawCount = req.body?.counted;\n  const counted = typeof rawCount === \"number\" || (typeof rawCount === \"string\" && /^\\s*\\d+\\s*$/.test(rawCount)) ? Number(rawCount) : NaN;\n"
+  },
+  {
+    file: "server.js",
+    why: "security: stricter browser policy",
+    find: "    res.set(\"Content-Security-Policy\", \"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'\");\n",
+    replace: "    res.set(\"Content-Security-Policy\", \"default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'\");\n"
+  },
+  {
+    file: "server.js",
+    why: "security: the page never needs camera, microphone or location",
+    find: '  res.set("Referrer-Policy", "no-referrer");\n',
+    add: '  res.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");\n'
+  },
+  {
+    file: "server.js",
+    why: "security: sign ins, failed sign ins and lockouts go into the audit trail",
+    find: "  const session = login(username, password);\n",
+    add: "  try {\n    db.prepare(\"INSERT INTO audit_log (actor, action, ip, at) VALUES (?, ?, ?, ?)\").run(username, session?.locked ? \"LOGIN LOCKED\" : session ? \"LOGIN\" : \"LOGIN FAILED\", req.ip || \"-\", Date.now());\n  } catch (error) {\n    console.error(\"Audit failed\", error.message);\n  }\n"
+  },
+  {
+    file: "server.js",
+    why: "security: many addresses could empty the whole per-address limit table at once",
+    find: "    if (loginHits.size > 5000) {\n      loginHits.clear();\n    }\n",
+    replace: "    if (loginHits.size > 5000) {\n      for (const [address, entry] of loginHits) {\n        if (entry.reset < now) {\n          loginHits.delete(address);\n        }\n      }\n    }\n"
+  },
+  {
+    file: "auth.js",
+    why: "security: 5000 made-up user names could clear every lockout, including a locked admin",
+    find: "  if (failures.size > 5000) {\n    failures.clear();\n  }\n",
+    replace: "  if (failures.size > 5000) {\n    const now = Date.now();\n    for (const [name, entry] of failures) {\n      if (entry.until < now) {\n        failures.delete(name);\n      }\n    }\n  }\n"
+  },
+  {
+    file: "server.js",
     why: "show free alternates when approval fails for lack of stock",
     find: '      return res.status(409).json({ error: "Only " + Math.max(0, free) + " free at " + item.station + ". " + otherStations(item.part_id, item.station) });\n',
     replace: '      return res.status(409).json({ error: "Only " + Math.max(0, free) + " free at " + item.station + ". " + otherStations(item.part_id, item.station) + features.alternatesNote(item.part_id, item.station) });\n'
@@ -56,6 +171,24 @@ const patches = [
     why: "fix: the Release button showed for other stations' lots, which the server refuses",
     find: '    if (session.role === "supervisor" && lot.status === "Quarantine") {\n',
     replace: '    if (session.role === "supervisor" && lot.status === "Quarantine" && lot.station === session.station) {\n'
+  },
+  {
+    file: "public/app.js",
+    why: "speed: typing in a search box reloaded every screen on each key; now it waits for a short pause",
+    find: '["search", "filterStatus", "filterPriority", "lotSearch"].forEach((id) => {\n  $(id).addEventListener("input", () => run(async () => {}));\n});\n',
+    replace: 'let searchTimer = null;\n["search", "filterStatus", "filterPriority", "lotSearch"].forEach((id) => {\n  $(id).addEventListener("input", () => {\n    clearTimeout(searchTimer);\n    searchTimer = setTimeout(() => run(async () => {}), id.startsWith("filter") ? 0 : 300);\n  });\n});\n'
+  },
+  {
+    file: "public/app.js",
+    why: "speed: copy the long part list into the opening stock form only when it changed",
+    find: '  $("olPart").innerHTML = $("part").innerHTML;\n',
+    replace: '  if ($("olPart").dataset.key !== $("part").dataset.key) {\n    $("olPart").innerHTML = $("part").innerHTML;\n    $("olPart").dataset.key = $("part").dataset.key || "";\n  }\n'
+  },
+  {
+    file: "public/index.html",
+    why: "inventory search for large catalogues",
+    find: '      <h2>Inventory</h2>\n',
+    add: '      <div class="add"><input id="invSearch" placeholder="Search part number, description or supplier" autocomplete="off"></div>\n      <p id="invNote" class="training" hidden></p>\n'
   },
   {
     file: "public/app.js",

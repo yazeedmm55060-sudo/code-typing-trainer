@@ -10,7 +10,12 @@ const digest = (token) => crypto.createHash("sha256").update(token).digest("hex"
 
 function noteFailure(username) {
   if (failures.size > 5000) {
-    failures.clear();
+    const now = Date.now();
+    for (const [name, entry] of failures) {
+      if (entry.until < now) {
+        failures.delete(name);
+      }
+    }
   }
   const entry = failures.get(username) || { count: 0, until: 0 };
   entry.count = entry.count + 1;

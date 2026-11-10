@@ -22,10 +22,11 @@ if (process.env.TRUST_PROXY === "true") {
 app.use((req, res, next) => {
   res.set("X-Content-Type-Options", "nosniff");
   res.set("Referrer-Policy", "no-referrer");
+  res.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
   res.set("Cache-Control", "no-store");
   if (process.env.ALLOW_FRAME !== "true") {
     res.set("X-Frame-Options", "DENY");
-    res.set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'");
+    res.set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
   }
   next();
 });
@@ -72,6 +73,9 @@ function positiveInteger(value) {
   if (typeof value !== "number" && typeof value !== "string") {
     return null;
   }
+  if (typeof value === "string" && !/^\s*\d+\s*$/.test(value)) {
+    return null;
+  }
   const number = Number(value);
   return Number.isInteger(number) && number > 0 && number <= 1000000 ? number : null;
 }
@@ -105,7 +109,11 @@ function tooManyLogins(ip) {
   const hit = loginHits.get(ip);
   if (!hit || hit.reset < now) {
     if (loginHits.size > 5000) {
-      loginHits.clear();
+      for (const [address, entry] of loginHits) {
+        if (entry.reset < now) {
+          loginHits.delete(address);
+        }
+      }
     }
     loginHits.set(ip, { count: 1, reset: now + 60000 });
     return false;
@@ -117,19 +125,34 @@ function tooManyLogins(ip) {
 function partRows() {
   const now = Date.now();
   const rows = db.prepare(`
+    WITH stock AS (
+      SELECT part_id, SUM(quantity) AS on_hand, MIN(CASE WHEN quantity > 0 THEN expires_at END) AS next_expiry
+      FROM lots WHERE ${usable} GROUP BY part_id
+    ), held AS (
+      SELECT part_id, SUM(quantity) AS reserved FROM requests WHERE status = 'Approved' GROUP BY part_id
+    ), ordered AS (
+      SELECT part_id, SUM(quantity - received) AS on_order FROM purchase_orders WHERE status = 'Open' GROUP BY part_id
+    ), used AS (
+      SELECT lots.part_id, SUM(issues.quantity) AS used_90 FROM issues JOIN lots ON lots.id = issues.lot_id WHERE issues.at > ? GROUP BY lots.part_id
+    )
     SELECT parts.*,
-      COALESCE((SELECT SUM(quantity) FROM lots WHERE part_id = parts.id AND ${usable}), 0) AS on_hand,
-      COALESCE((SELECT SUM(quantity) FROM requests WHERE part_id = parts.id AND status = 'Approved'), 0) AS reserved,
-      COALESCE((SELECT SUM(quantity - received) FROM purchase_orders WHERE part_id = parts.id AND status = 'Open'), 0) AS on_order,
-      (SELECT MIN(expires_at) FROM lots WHERE part_id = parts.id AND quantity > 0 AND ${usable}) AS next_expiry,
-      (SELECT COALESCE(SUM(issues.quantity), 0) FROM issues JOIN lots ON lots.id = issues.lot_id WHERE lots.part_id = parts.id AND issues.at > ?) AS used_90
-    FROM parts ORDER BY number
-  `).all(now, now, now - 90 * DAY);
+      COALESCE(stock.on_hand, 0) AS on_hand,
+      COALESCE(held.reserved, 0) AS reserved,
+      COALESCE(ordered.on_order, 0) AS on_order,
+      stock.next_expiry,
+      COALESCE(used.used_90, 0) AS used_90
+    FROM parts
+    LEFT JOIN stock ON stock.part_id = parts.id
+    LEFT JOIN held ON held.part_id = parts.id
+    LEFT JOIN ordered ON ordered.part_id = parts.id
+    LEFT JOIN used ON used.part_id = parts.id
+    ORDER BY parts.number
+  `).all(now, now - 90 * DAY);
   return rows.map((row) => ({ ...row, available: row.on_hand - row.reserved }));
 }
 
-function reorderList() {
-  return partRows().map((part) => {
+function reorderList(rows = partRows()) {
+  return rows.map((part) => {
     const daily = part.used_90 / 90;
     const point = Math.max(part.minimum, Math.ceil(daily * part.lead_days * 1.5));
     const position = part.available + part.on_order;
@@ -147,6 +170,11 @@ app.post("/api/login", (req, res) => {
     return res.status(400).json({ error: "Username and password are required" });
   }
   const session = login(username, password);
+  try {
+    db.prepare("INSERT INTO audit_log (actor, action, ip, at) VALUES (?, ?, ?, ?)").run(username, session?.locked ? "LOGIN LOCKED" : session ? "LOGIN" : "LOGIN FAILED", req.ip || "-", Date.now());
+  } catch (error) {
+    console.error("Audit failed", error.message);
+  }
   if (session?.locked) {
     return res.status(429).json({ error: "Too many attempts. Try again in a few minutes." });
   }
@@ -328,7 +356,8 @@ app.get("/api/reorder", requireUser, (req, res) => {
 
 app.get("/api/purchase-orders", requireUser, (req, res) => {
   const rows = db.prepare(`SELECT purchase_orders.*, parts.number, parts.name, parts.supplier
-    FROM purchase_orders JOIN parts ON parts.id = part_id ORDER BY status = 'Closed', expected_at`).all();
+    FROM purchase_orders JOIN parts ON parts.id = part_id
+    ORDER BY status = 'Closed', CASE WHEN status = 'Closed' THEN -received_at ELSE expected_at END LIMIT 1000`).all();
   res.json(rows.map((row) => ({ ...row, po: poNumber(row.id), late: row.status === "Open" && row.expected_at < Date.now() })));
 });
 
@@ -456,7 +485,8 @@ app.post("/api/lots/:id/transfer", requireUser, requireRole("storekeeper"), (req
 
 app.post("/api/lots/:id/count", requireUser, requireRole("storekeeper"), (req, res) => {
   const lot = findLot(req.params.id);
-  const counted = Number(req.body?.counted);
+  const rawCount = req.body?.counted;
+  const counted = typeof rawCount === "number" || (typeof rawCount === "string" && /^\s*\d+\s*$/.test(rawCount)) ? Number(rawCount) : NaN;
   if (!lot || !Number.isInteger(counted) || counted < 0 || counted > 1000000) {
     return res.status(400).json({ error: "Check the counted quantity" });
   }
@@ -481,18 +511,19 @@ app.get("/api/trace/:lot", requireUser, (req, res) => {
 });
 
 app.get("/api/stats", requireUser, (req, res) => {
-  const rows = db.prepare("SELECT * FROM requests").all().map(present);
-  const open = rows.filter((row) => row.status === "Submitted" || row.status === "Approved");
+  const rows = db.prepare("SELECT id, priority, status, opened_at FROM requests WHERE status IN ('Submitted', 'Approved')").all().map(present);
+  const open = rows;
+  const issuedTotal = db.prepare("SELECT COUNT(*) AS total FROM requests WHERE status = 'Issued'").get().total;
   const parts = partRows();
   const expiring = db.prepare(`SELECT COUNT(*) AS total FROM lots WHERE quantity > 0 AND status = 'Available' AND expires_at IS NOT NULL AND expires_at < ?`).get(Date.now() + 90 * DAY);
   res.json({
     open: open.length,
     overdue: rows.filter((row) => row.overdue).length,
     aog: open.filter((row) => row.priority === "AOG").length,
-    issued: rows.filter((row) => row.status === "Issued").length,
+    issued: issuedTotal,
     lowStock: parts.filter((part) => part.available <= part.minimum).length,
     expiring: expiring.total,
-    reorder: reorderList().length,
+    reorder: reorderList(parts).length,
     stockValue: parts.reduce((sum, part) => sum + part.on_hand * part.unit_cost, 0)
   });
 });

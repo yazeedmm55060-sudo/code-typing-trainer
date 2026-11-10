@@ -86,9 +86,13 @@
         el.setAttribute(a, lang === 'ar' ? toAr(saved[a]) : saved[a]);
       }
     }
-    document.title = lang === 'ar' && Object.hasOwn(AR, baseTitle) ? AR[baseTitle] : baseTitle;
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    // Only write when the value changes: re-setting dir or lang makes the browser re-check
+    // every element on the page, and this runs for each new table row (minutes with thousands of rows).
+    const title = lang === 'ar' && Object.hasOwn(AR, baseTitle) ? AR[baseTitle] : baseTitle;
+    if (document.title !== title) document.title = title;
+    if (document.documentElement.lang !== lang) document.documentElement.lang = lang;
+    const dir = lang === 'ar' ? 'rtl' : 'ltr';
+    if (document.documentElement.dir !== dir) document.documentElement.dir = dir;
     observer.takeRecords(); // our own changes must not trigger another pass
     busy = false;
   }

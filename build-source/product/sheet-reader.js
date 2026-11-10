@@ -2,7 +2,10 @@
 // No outside packages: .xlsx is a zip of XML files, and Node can inflate zip entries.
 const zlib = require("node:zlib");
 
-const MAX_UNZIPPED = 40 * 1024 * 1024;
+const MAX_UNZIPPED = 30 * 1024 * 1024;
+// Header plus 5000 rows is the import limit. We stop one row later so the caller can say the file is too long.
+const MAX_ROWS = 5002;
+const MAX_COLUMNS = 100;
 
 function unzip(buffer, wanted) {
   let end = -1;
@@ -43,7 +46,11 @@ function unzip(buffer, wanted) {
     if (method === 0) {
       data = raw;
     } else if (method === 8) {
-      data = zlib.inflateRawSync(raw, { maxOutputLength: MAX_UNZIPPED });
+      try {
+        data = zlib.inflateRawSync(raw, { maxOutputLength: MAX_UNZIPPED });
+      } catch {
+        throw new Error("The file is too large or damaged");
+      }
     } else {
       throw new Error("This Excel file uses an unsupported compression");
     }
@@ -69,8 +76,52 @@ function decode(value) {
   });
 }
 
-const textOf = (xml) => [...xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)]
-  .map((match) => decode(match[1])).join("");
+// Walks <tag ...>body</tag> and <tag .../> elements with indexOf only, so a damaged
+// or hostile file cannot make the parser backtrack (a regex here froze the server for minutes).
+function* elements(xml, tag) {
+  const open = "<" + tag;
+  const closeTag = "</" + tag + ">";
+  let at = xml.indexOf(open);
+  while (at !== -1) {
+    const next = xml[at + open.length];
+    if (!/[\s>/]/.test(next || "")) {
+      at = xml.indexOf(open, at + 1);
+      continue;
+    }
+    const close = xml.indexOf(">", at);
+    if (close === -1) {
+      return;
+    }
+    if (xml[close - 1] === "/") {
+      yield { attrs: xml.slice(at + open.length, close - 1), body: "" };
+      at = xml.indexOf(open, close + 1);
+      continue;
+    }
+    const end = xml.indexOf(closeTag, close + 1);
+    if (end === -1) {
+      return;
+    }
+    yield { attrs: xml.slice(at + open.length, close), body: xml.slice(close + 1, end) };
+    at = xml.indexOf(open, end + closeTag.length);
+  }
+}
+
+const textOf = (xml) => {
+  let out = "";
+  for (const t of elements(xml, "t")) {
+    out = out + decode(t.body);
+  }
+  return out;
+};
+
+function valueOf(body) {
+  const start = body.indexOf("<v>");
+  if (start === -1) {
+    return null;
+  }
+  const end = body.indexOf("</v>", start + 3);
+  return end === -1 ? null : body.slice(start + 3, end);
+}
 
 function attribute(attrs, name) {
   const match = new RegExp("(?:^|\\s)" + name + "=\"([^\"]*)\"").exec(attrs);
@@ -95,11 +146,11 @@ function readXlsx(buffer) {
   const workbook = files.get("xl/workbook.xml");
   const rels = files.get("xl/_rels/workbook.xml.rels");
   if (workbook && rels) {
-    const first = /<sheet\b([^>]*)\/?>/.exec(workbook);
-    const id = first && (attribute(first[1], "r:id") || attribute(first[1], "[a-zA-Z0-9]+:id"));
-    for (const match of rels.matchAll(/<Relationship\b([^>]*)\/?>/g)) {
-      if (attribute(match[1], "Id") === id) {
-        const target = attribute(match[1], "Target") || "";
+    const first = elements(workbook, "sheet").next().value;
+    const id = first && (attribute(first.attrs, "r:id") || attribute(first.attrs, "[a-zA-Z0-9]+:id"));
+    for (const rel of elements(rels, "Relationship")) {
+      if (attribute(rel.attrs, "Id") === id) {
+        const target = attribute(rel.attrs, "Target") || "";
         sheetPath = target.startsWith("/") ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
       }
     }
@@ -108,31 +159,39 @@ function readXlsx(buffer) {
   if (!sheet) {
     throw new Error("The Excel file has no sheet");
   }
-  const shared = [...(files.get("xl/sharedStrings.xml") || "").matchAll(/<si>([\s\S]*?)<\/si>/g)].map((match) => textOf(match[1]));
+  const shared = [];
+  for (const si of elements(files.get("xl/sharedStrings.xml") || "", "si")) {
+    shared.push(textOf(si.body));
+  }
   const rows = [];
-  for (const rowMatch of sheet.matchAll(/<row\b[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g)) {
+  for (const rowElement of elements(sheet, "row")) {
     const row = [];
     let next = 0;
-    for (const cellMatch of (rowMatch[1] || "").matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-      const attrs = cellMatch[1];
-      const body = cellMatch[2] || "";
-      const index = columnIndex(attribute(attrs, "r")) ?? next;
+    for (const cellElement of elements(rowElement.body, "c")) {
+      const index = columnIndex(attribute(cellElement.attrs, "r")) ?? next;
       next = index + 1;
-      const type = attribute(attrs, "t");
-      const raw = /<v>([\s\S]*?)<\/v>/.exec(body);
+      if (index >= MAX_COLUMNS) {
+        continue;
+      }
+      const type = attribute(cellElement.attrs, "t");
+      const raw = valueOf(cellElement.body);
       let value = "";
       if (type === "s") {
-        value = raw ? shared[Number(raw[1])] ?? "" : "";
+        value = raw === null ? "" : shared[Number(raw)] ?? "";
       } else if (type === "inlineStr") {
-        value = textOf(body);
-      } else if (raw) {
-        value = decode(raw[1]);
+        value = textOf(cellElement.body);
+      } else if (raw !== null) {
+        value = decode(raw);
       }
-      if (index < 16384) {
-        row[index] = value;
+      row[index] = value;
+    }
+    const filled = Array.from(row, (value) => value ?? "");
+    if (filled.some((value) => String(value).trim() !== "")) {
+      rows.push(filled);
+      if (rows.length >= MAX_ROWS) {
+        break;
       }
     }
-    rows.push(Array.from(row, (value) => value ?? ""));
   }
   return rows;
 }
@@ -166,7 +225,12 @@ function readCsv(textValue) {
         i++;
       }
       row.push(cell);
-      rows.push(row);
+      if (row.some((value) => value.trim() !== "")) {
+        rows.push(row.slice(0, MAX_COLUMNS));
+        if (rows.length >= MAX_ROWS) {
+          return rows;
+        }
+      }
       row = [];
       cell = "";
     } else {
@@ -181,6 +245,18 @@ function readCsv(textValue) {
 }
 
 function readSheet(fileName, buffer) {
+  try {
+    return readSheetUnsafe(fileName, buffer);
+  } catch (error) {
+    // Our own messages are written for the user. Anything else means the file is damaged.
+    if (/^(This|The|Old|Choose) /.test(error.message || "")) {
+      throw error;
+    }
+    throw new Error("The file is too large or damaged");
+  }
+}
+
+function readSheetUnsafe(fileName, buffer) {
   const lower = fileName.toLowerCase();
   let rows;
   if (lower.endsWith(".xlsx")) {

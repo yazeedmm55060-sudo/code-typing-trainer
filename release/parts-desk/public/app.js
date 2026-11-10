@@ -220,7 +220,10 @@ async function refresh() {
   drawLots(lots);
   drawPurchasing(reorder, orders);
   drawReports(report);
-  $("olPart").innerHTML = $("part").innerHTML;
+  if ($("olPart").dataset.key !== $("part").dataset.key) {
+    $("olPart").innerHTML = $("part").innerHTML;
+    $("olPart").dataset.key = $("part").dataset.key || "";
+  }
   if (session.role === "admin") {
     await drawAdmin();
   }
@@ -353,8 +356,12 @@ $("newRequest").addEventListener("submit", (event) => {
   });
 });
 
+let searchTimer = null;
 ["search", "filterStatus", "filterPriority", "lotSearch"].forEach((id) => {
-  $(id).addEventListener("input", () => run(async () => {}));
+  $(id).addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => run(async () => {}), id.startsWith("filter") ? 0 : 300);
+  });
 });
 
 $("export").addEventListener("click", async () => {

@@ -179,9 +179,34 @@ async function runSingleFile(file) {
   return result;
 }
 
-function allowed(req) {
+// The trainer page carries a secret key (from .runner-key, written into three-lines-trainer.html by the build).
+// Origin alone is not enough: a sandboxed frame on any website also sends "Origin: null".
+const TRAINER = path.join(__dirname, 'three-lines-trainer.html');
+let keyCache = { mtime: -1, key: null };
+function runKey() {
+  try {
+    const mtime = fs.statSync(TRAINER).mtimeMs;
+    if (mtime !== keyCache.mtime) {
+      const found = /const RUN_KEY='([0-9a-f]{32})'/.exec(fs.readFileSync(TRAINER, 'utf8'));
+      keyCache = { mtime, key: found ? found[1] : null };
+    }
+  } catch {
+    keyCache = { mtime: -1, key: null };
+  }
+  return keyCache.key;
+}
+function keyMatches(given) {
+  const key = runKey();
+  if (!key || typeof given !== 'string' || given.length !== key.length) return false;
+  return require('node:crypto').timingSafeEqual(Buffer.from(given), Buffer.from(key));
+}
+
+function allowed(req, url) {
   const o = req.headers.origin;
-  return o === undefined || o === 'null' || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(o);
+  // Host check blocks DNS rebinding (a website renaming itself to 127.0.0.1).
+  if (!/^(localhost|127\.0\.0\.1):5050$/.test(req.headers.host || '')) return false;
+  if (!(o === undefined || o === 'null' || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(o))) return false;
+  return keyMatches(url.searchParams.get('k'));
 }
 
 http.createServer((req, res) => {
@@ -189,8 +214,8 @@ http.createServer((req, res) => {
   if (origin) res.setHeader('Access-Control-Allow-Origin', origin);
   res.setHeader('Content-Type', 'application/json');
   const send = (code, obj) => { res.statusCode = code; res.end(JSON.stringify(obj)); };
-  if (!allowed(req)) return send(403, { error: 'origin' });
   const url = new URL(req.url, 'http://localhost');
+  if (!allowed(req, url)) return send(403, { error: 'Open the trainer again from start-trainer.cmd' });
   if (req.method === 'GET' && url.pathname === '/__state') return send(200, { running, installing, count: logs.length });
   if (req.method === 'GET' && url.pathname === '/__logs') return send(200, { logs: logs.slice(Number(url.searchParams.get('since')) || 0), count: logs.length, running, installing });
   if (req.method !== 'POST') return send(404, {});

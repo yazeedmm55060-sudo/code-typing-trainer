@@ -247,6 +247,39 @@ function xlsx(rows) {
   const many = "number,name,ata,unit,condition,minimum,unit_cost,supplier,lead_days\n" + Array.from({ length: 5001 }, (_, i) => "M-" + i + ",x,29,EA,New,1,1,S,1").join("\n");
   ok("row limit", /5000/.test((await req("POST", "/api/import/parts", { fileName: "m.csv", data: b64(many) }, T.admin)).j.error));
 
+  // ---- hardening found in the security review ----
+  const sheetWith = (xml) => {
+    const dataBuf = Buffer.from(xml), packed = zlib.deflateRawSync(dataBuf), name = Buffer.from("xl/worksheets/sheet1.xml");
+    const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(8, 8); local.writeUInt32LE(packed.length, 18); local.writeUInt32LE(dataBuf.length, 22); local.writeUInt16LE(name.length, 26);
+    const cen = Buffer.alloc(46); cen.writeUInt32LE(0x02014b50, 0); cen.writeUInt16LE(8, 10); cen.writeUInt32LE(packed.length, 20); cen.writeUInt32LE(dataBuf.length, 24); cen.writeUInt16LE(name.length, 28);
+    const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10); end.writeUInt32LE(46 + name.length, 12); end.writeUInt32LE(30 + name.length + packed.length, 16);
+    return Buffer.concat([local, name, packed, cen, name, end]).toString("base64");
+  };
+  let started = Date.now();
+  const hostile = await req("POST", "/api/import/parts", { fileName: "h.xlsx", data: sheetWith('<worksheet><sheetData><row r="1">' + "<c ".repeat(300000) + "</row></sheetData></worksheet>") }, T.admin);
+  ok("hostile sheet answered fast", hostile.s === 400 && Date.now() - started < 3000, [hostile.s, Date.now() - started]);
+  started = Date.now();
+  const wide = await req("POST", "/api/import/parts", { fileName: "w.xlsx", data: sheetWith("<worksheet><sheetData>" + Array.from({ length: 6000 }, (_, i) => '<row><c r="XFD' + (i + 1) + '"><v>1</v></c></row>').join("") + "</sheetData></worksheet>") }, T.admin);
+  ok("very wide sheet does not exhaust memory", wide.s === 400 && Date.now() - started < 3000, [wide.s, wide.j]);
+  const bombBuf = (() => { const big = Buffer.alloc(100 * 1024 * 1024); const packed = zlib.deflateRawSync(big); const name = Buffer.from("xl/worksheets/sheet1.xml");
+    const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(8, 8); local.writeUInt32LE(packed.length, 18); local.writeUInt16LE(name.length, 26);
+    const cen = Buffer.alloc(46); cen.writeUInt32LE(0x02014b50, 0); cen.writeUInt16LE(8, 10); cen.writeUInt32LE(packed.length, 20); cen.writeUInt16LE(name.length, 28);
+    const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10); end.writeUInt32LE(46 + name.length, 12); end.writeUInt32LE(30 + name.length + packed.length, 16);
+    return Buffer.concat([local, name, packed, cen, name, end]); })();
+  ok("zip bomb refused with a plain message", (await req("POST", "/api/import/parts", { fileName: "b.xlsx", data: bombBuf.toString("base64") }, T.admin)).j.error === "The file is too large or damaged");
+  ok("hex id refused", (await req("POST", "/api/requests/0x1/advance", {}, T.super)).s === 404);
+  ok("count of true refused", (await req("POST", "/api/lots/1/count", { counted: true }, T.store)).s === 400);
+  ok("count of empty text refused", (await req("POST", "/api/lots/1/count", { counted: "" }, T.store)).s === 400);
+  await req("POST", "/api/login", { username: "nobody-here", password: "wrong-password" });
+  const signIns = db.prepare("SELECT actor, action FROM audit_log WHERE action LIKE 'LOGIN%'").all();
+  ok("sign ins audited", signIns.some((r) => r.actor === "nobody-here" && r.action === "LOGIN FAILED") && signIns.some((r) => r.actor === "admin" && r.action === "LOGIN"), signIns.slice(-3));
+  const headers = (await fetch(API + "/")).headers;
+  ok("strict browser policy", /base-uri 'none'/.test(headers.get("content-security-policy")) && /object-src 'none'/.test(headers.get("content-security-policy")) && /camera=\(\)/.test(headers.get("permissions-policy") || ""), headers.get("content-security-policy"));
+  const stats = (await req("GET", "/api/stats", null, T.super)).j;
+  const everyRequest = db.prepare("SELECT status, priority, opened_at FROM requests").all();
+  const openRows = everyRequest.filter((r) => r.status === "Submitted" || r.status === "Approved");
+  ok("dashboard counts match the table", stats.open === openRows.length && stats.issued === everyRequest.filter((r) => r.status === "Issued").length && stats.aog === openRows.filter((r) => r.priority === "AOG").length, [stats, openRows.length]);
+
   // ---- audit covers the new actions ----
   const audit = db.prepare("SELECT action FROM audit_log").all().map((r) => r.action);
   ok("audit records feature actions", ["/api/requests/", "/substitute", "/suspect", "/api/units/remove", "/api/import/stock"].every((bit) => audit.some((a) => a.includes(bit))));

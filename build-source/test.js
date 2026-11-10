@@ -2,6 +2,7 @@ const fs = require('fs'), path = require('path');
 const { DatabaseSync } = require('node:sqlite');
 const root = process.argv[2];
 const RUN = 'http://127.0.0.1:5050', API = 'http://127.0.0.1:4000';
+const RUN_KEY = /const RUN_KEY='([0-9a-f]{32})'/.exec(fs.readFileSync(path.join(root, 'three-lines-trainer.html'), 'utf8'))[1];
 const stages = JSON.parse(fs.readFileSync(path.join(root, 'parts-project.json'), 'utf8'));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0; const fails = [];
@@ -9,16 +10,16 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
 const call = async (m, p, b, t) => { const r = await fetch(API + p, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (t || '') }, body: m === 'POST' ? JSON.stringify(b || {}) : undefined }); const x = await r.text(); let j = x; try { j = JSON.parse(x); } catch {} return { s: r.status, j }; };
 const login = async u => (await call('POST', '/api/login', { username: u, password: 'demo1234' })).j;
 const starts = []; let n = 0; stages.forEach((s, i) => { starts.push(n); s.l.forEach((l, li) => { n += [...l[0]].length; const last = li === s.l.length - 1 && (!stages[i + 1] || stages[i + 1].f !== s.f); if (!last) n++; }); });
-const sync = async pos => { await fetch(RUN + '/__sync', { method: 'POST', body: JSON.stringify({ pos }) }); };
+const sync = async pos => { await fetch(RUN + '/__sync?k=' + RUN_KEY, { method: 'POST', body: JSON.stringify({ pos }) }); };
 (async () => {
   for (let i = 0; i < stages.length; i++) {
     if (stages[i].f !== 'server.js' || stages[i - 1].f !== 'server.js') continue;
     await sync(starts[i]); await sleep(2300);
-    const st = await (await fetch(RUN + '/__state')).json();
+    const st = await (await fetch(RUN + '/__state?k=' + RUN_KEY)).json();
     ok('server runs at stage ' + stages[i].t, st.running);
   }
   await sync(n); await sleep(3500);
-  const logs = (await (await fetch(RUN + '/__logs?since=0')).json()).logs;
+  const logs = (await (await fetch(RUN + '/__logs?k=' + RUN_KEY + '&since=0')).json()).logs;
   ok('no startup errors', !logs.some(l => /SyntaxError|ReferenceError|Cannot find/.test(l)), logs.slice(-6));
   const T = await login('tech'), T2 = await login('tech2'), S = await login('super'), K = await login('store'), K2 = await login('store2'), K3 = await login('store3');
   const keeper = s => ({ RUH: K, JED: K2, DMM: K3 })[s].token;
@@ -163,7 +164,7 @@ const sync = async pos => { await fetch(RUN + '/__sync', { method: 'POST', body:
   ok('no negative lots', db.prepare('SELECT COUNT(*) AS c FROM lots WHERE quantity < 0').get().c === 0);
   ok('issues match requests', db.prepare("SELECT COUNT(*) AS c FROM requests r WHERE status = 'Issued' AND (SELECT COALESCE(SUM(quantity),0) FROM issues WHERE request_id = r.id) <> r.quantity").get().c === 0);
   ok('every issued has event', db.prepare("SELECT COUNT(*) AS c FROM requests r WHERE status = 'Issued' AND NOT EXISTS (SELECT 1 FROM events e WHERE e.request_id = r.id AND e.action = 'Issued')").get().c === 0);
-  const tail = (await (await fetch(RUN + '/__logs?since=0')).json()).logs.filter(l => /Error/.test(l) && !/Unexpected|JSON|bad|expected/i.test(l));
+  const tail = (await (await fetch(RUN + '/__logs?k=' + RUN_KEY + '&since=0')).json()).logs.filter(l => /Error/.test(l) && !/Unexpected|JSON|bad|expected/i.test(l));
   ok('no unexpected server errors', tail.length === 0, tail.slice(0, 4));
   console.log('PASS', pass, 'FAIL', fails.length);
   fails.forEach(f => console.log(' - ' + f));
