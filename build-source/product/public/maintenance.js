@@ -96,8 +96,8 @@ function drawMxOrders(orders) {
       addButton(action, "Start", () => run(() => api("/api/mx/work-orders/" + order.id + "/start", { method: "POST" })));
     }
     if (session.role === "technician" && order.status === "In work" && order.assigned_to === session.username) {
-      addButton(action, "Waiting for parts", () => {
-        const note = prompt("Which parts are you waiting for on " + order.number + "? Use " + order.number + " as the work order when you request them.");
+      addButton(action, "Waiting for parts", async () => {
+        const note = await ask("Which parts are you waiting for on " + order.number + "? Use " + order.number + " as the work order when you request them.", { input: true });
         if (note) {
           run(() => api("/api/mx/work-orders/" + order.id + "/wait-parts", { method: "POST", body: { note } }));
         }
@@ -226,16 +226,12 @@ function drawMxAssets(assets) {
     [percent(asset.availability), asset.open_orders, shortDate(asset.next_pm)].forEach((value) => cell(row, value));
     const action = cell(row, "");
     if ((session.role === "technician" || session.role === "supervisor") && asset.station === session.station) {
-      addButton(action, "Change status", () => {
-        const status = prompt("New status for " + asset.tag + ": Operational, Degraded or Down");
-        const clean = status && ["Operational", "Degraded", "Down"].find((name) => name.toLowerCase() === status.trim().toLowerCase());
-        if (status && !clean) {
-          $("notice").textContent = "Choose the status and write a note";
-          return;
-        }
-        const note = clean && prompt("Reason for the change on " + asset.tag);
+      addButton(action, "Change status", async () => {
+        // A list of the allowed statuses, so nothing can be mistyped.
+        const status = await ask("New status for " + asset.tag, { choices: ["Operational", "Degraded", "Down"].filter((name) => name !== asset.status) });
+        const note = status && await ask("Reason for the change on " + asset.tag, { input: true });
         if (note) {
-          run(() => api("/api/mx/assets/" + asset.id + "/status", { method: "POST", body: { status: clean, note } }));
+          run(() => api("/api/mx/assets/" + asset.id + "/status", { method: "POST", body: { status, note } }));
         }
       });
     }
@@ -253,8 +249,8 @@ function drawMxTools(tools) {
     cell(row, state).className = state === "Out of calibration" ? "hold" : state === "Due soon" ? "expiring" : "";
     const action = cell(row, "");
     if ((session.role === "storekeeper" && tool.station === session.station) || session.role === "admin") {
-      addButton(action, "Record calibration", () => {
-        const certificate = prompt("Calibration certificate number for " + tool.tag);
+      addButton(action, "Record calibration", async () => {
+        const certificate = await ask("Calibration certificate number for " + tool.tag, { input: true });
         if (certificate) {
           run(() => api("/api/mx/tools/" + tool.id + "/calibrate", { method: "POST", body: { certificate } }));
         }
@@ -272,8 +268,8 @@ function drawMxAuths(auths) {
     cell(row, auth.state).className = auth.state === "Valid" ? "" : auth.state === "Expiring" ? "expiring" : "hold";
     const action = cell(row, "");
     if (session.role === "admin" && auth.state !== "Revoked") {
-      addButton(action, "Revoke", () => {
-        if (confirm("Revoke " + auth.scope + " for " + auth.full_name + "?")) {
+      addButton(action, "Revoke", async () => {
+        if (await ask("Revoke " + auth.scope + " for " + auth.full_name + "?", { ok: "Revoke", danger: true })) {
           run(() => api("/api/admin/mx/authorizations/" + auth.id + "/revoke", { method: "POST" }));
         }
       });

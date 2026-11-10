@@ -37,6 +37,34 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     const until = async (expression, ms = 4000) => { for (let t = 0; t < ms; t += 100) { if (await js(expression)) return true; await sleep(100); } return false; };
     const settle = () => sleep(500);
     const notice = () => js('document.getElementById("notice").textContent');
+
+    // Answers the in-page question box the way a person would: type or choose, then OK or Cancel.
+    let answering = false;
+    let lastAnswered = null;
+    // A call on a tab that was just closed never answers; give up after a moment so the loop keeps going.
+    const loopJs = (expression) => Promise.race([js(expression), sleep(1500).then(() => null)]);
+    const answerLoop = globalThis.__answerLoop = setInterval(async () => {
+      if (answering || !ws || ws.readyState !== 1) return;
+      answering = true;
+      try {
+        const seq = await loopJs('document.getElementById("ask")?.open ? document.getElementById("ask").dataset.seq : null');
+        // Wait until the test has given an answer; never cancel on its behalf.
+        if (seq && seq !== lastAnswered && answers.length) {
+          lastAnswered = seq;
+          const text = await loopJs('document.getElementById("askText").textContent');
+          {
+            const answer = answers.length ? answers.shift() : null;
+            dialogs.push("ask: " + text);
+            await loopJs(answer === null
+              ? 'document.getElementById("askCancel").click(); true'
+              : `(() => { const a = ${JSON.stringify(String(answer))}; const i = document.getElementById("askInput"); const s = document.getElementById("askSelect");
+                  if (!s.hidden) { const o = [...s.options].find((x) => x.value.toLowerCase() === a.toLowerCase()); if (o) s.value = o.value; }
+                  if (!i.hidden) i.value = a; document.getElementById("askOk").click(); return true; })()`);
+          }
+        }
+      } catch {}
+      answering = false;
+    }, 120);
     // A fresh tab per person, like separate employees. Headless Chrome stops showing prompts
     // on one tab after a number of them, which made results depend on timing.
     let current = null;
@@ -82,7 +110,7 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     answers.push(null);
     ok("remove asks first", await clickIn("#alternateRows tr", "UI-ORIG", "Remove") === "ok");
     await settle();
-    ok("cancelled remove keeps the link", dialogs.at(-1)?.startsWith("confirm: Remove the link between UI-ORIG and UI-ALT?") && await js('[...document.querySelectorAll("#alternateRows tr")].some((r) => r.textContent.includes("UI-ORIG"))'), dialogs.at(-1));
+    ok("cancelled remove keeps the link", dialogs.at(-1)?.startsWith("ask: Remove the link between UI-ORIG and UI-ALT?") && await js('[...document.querySelectorAll("#alternateRows tr")].some((r) => r.textContent.includes("UI-ORIG"))'), dialogs.at(-1));
     answers.push("yes");
     await clickIn("#alternateRows tr", "UI-ORIG", "Remove");
     ok("confirmed remove", await until('![...document.querySelectorAll("#alternateRows tr")].some((r) => r.textContent.includes("UI-ORIG"))'));
@@ -136,6 +164,10 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     answers.push(null);
     await clickIn("#altRows tr", "UI-ALT", "Use this part"); await settle();
     ok("cancelled prompt changes nothing", await js('[...document.querySelectorAll("#requests tr")].find((r) => r.textContent.includes("WO-UI-1")).children[3].textContent') === "UI-ORIG");
+    // Chrome blocks a second prompt that follows a cancelled one on the same tab, so continue in a fresh tab.
+    await signIn("super");
+    await clickIn("#requests tr", "WO-UI-1", "Alternates");
+    await until('!document.getElementById("altBox").hidden');
     answers.push("Original not in stock");
     await clickIn("#altRows tr", "UI-ALT", "Use this part");
     ok("use alternate", await until('[...document.querySelectorAll("#requests tr")].find((r) => r.textContent.includes("WO-UI-1")).children[3].textContent === "UI-ALT" && document.getElementById("altBox").hidden'), await notice());
@@ -175,7 +207,7 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     ok("sent to repair", await until('[...document.querySelectorAll("#unitRows tr")].some((r) => r.textContent.includes("UI-777") && r.textContent.includes("In repair") && /RO-\\d+/.test(r.textContent))'), await notice());
     answers.push("Beyond repair", null);
     await clickIn("#unitRows tr", "UI-888", "Scrap"); await settle();
-    ok("scrap asks to confirm", dialogs.at(-1) === "confirm: Scrap unit UI-888? This cannot be undone." && await js('[...document.querySelectorAll("#unitRows tr")].some((r) => r.textContent.includes("UI-888"))'));
+    ok("scrap asks to confirm", dialogs.at(-1) === "ask: Scrap unit UI-888? This cannot be undone." && await js('[...document.querySelectorAll("#unitRows tr")].some((r) => r.textContent.includes("UI-888"))'));
     answers.push("Beyond repair", "yes");
     await clickIn("#unitRows tr", "UI-888", "Scrap");
     ok("scrap unit", await until('![...document.querySelectorAll("#unitRows tr")].some((r) => r.textContent.includes("UI-888"))'), await notice());
@@ -192,7 +224,7 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     await tab("viewSuspect");
     answers.push("Counterfeit", null);
     await clickIn("#suspectList .suspect.open", "UI-LOT-1", "Scrap all stock"); await settle();
-    ok("scrap stock asks to confirm", dialogs.at(-1) === "confirm: Scrap all remaining stock of lot UI-LOT-1 at every station? This cannot be undone." && await js('document.getElementById("suspectOpen").textContent') === "1");
+    ok("scrap stock asks to confirm", dialogs.at(-1) === "ask: Scrap all remaining stock of lot UI-LOT-1 at every station? This cannot be undone." && await js('document.getElementById("suspectOpen").textContent') === "1");
     answers.push("Counterfeit", "yes");
     await clickIn("#suspectList .suspect.open", "UI-LOT-1", "Scrap all stock");
     ok("scrap stock", await until('document.getElementById("suspectOpen").textContent === "0"'), await notice());

@@ -230,8 +230,8 @@ drawAdmin = function () {
       [user.username, user.full_name, user.role, user.station, user.active ? "Active" : "Disabled"].forEach((value) => cell(row, value));
       const action = cell(row, "");
       if (user.username !== session.username) {
-        addButton(action, user.active ? "Disable" : "Enable", () => {
-          if (user.active && !confirm("Disable " + user.username + "? They will be signed out.")) {
+        addButton(action, user.active ? "Disable" : "Enable", async () => {
+          if (user.active && !(await ask("Disable " + user.username + "? They will be signed out.", { ok: "Disable", danger: true }))) {
             return;
           }
           run(() => api("/api/admin/users/" + encodeURIComponent(user.username) + "/active", { method: "POST", body: { active: !user.active } }));
@@ -270,4 +270,94 @@ enterApp = async function () {
   $("filterScope").value = session.role === "admin" ? "all" : session.role === "technician" ? "mine" : "action";
   $("mxScope").value = session.role === "admin" ? "all" : "station";
   await usabilityEnterApp();
+};
+
+// ---------- questions in the page instead of browser pop-ups ----------
+// Browser pop-ups (prompt and confirm) cannot be styled, ignore the Arabic direction, and after a few of
+// them Chrome offers to block the page's dialogs; a blocked prompt makes buttons silently do nothing.
+// ask() shows the question in the page. It resolves to the typed text, the chosen option, true for a
+// plain confirmation, or null when cancelled.
+function ask(message, options = {}) {
+  return new Promise((resolve) => {
+    const dialog = $("ask");
+    const input = $("askInput");
+    const select = $("askSelect");
+    $("askText").textContent = message;
+    input.hidden = !options.input;
+    input.value = "";
+    input.classList.remove("invalid");
+    select.hidden = !options.choices;
+    select.textContent = "";
+    (options.choices || []).forEach((choice) => select.append(new Option(choice, choice)));
+    $("askOk").textContent = options.ok || "OK";
+    $("askOk").classList.toggle("danger", Boolean(options.danger));
+    const finish = (value) => {
+      $("askForm").removeEventListener("submit", submit);
+      $("askCancel").removeEventListener("click", cancel);
+      dialog.removeEventListener("cancel", cancel);
+      if (dialog.open) {
+        dialog.close();
+      }
+      resolve(value);
+    };
+    function submit(event) {
+      event.preventDefault();
+      if (options.input) {
+        const value = input.value.trim();
+        if (!value) {
+          input.classList.add("invalid");
+          input.focus();
+          return;
+        }
+        finish(value);
+      } else if (options.choices) {
+        finish(select.value);
+      } else {
+        finish(true);
+      }
+    }
+    function cancel(event) {
+      if (event) {
+        event.preventDefault();
+      }
+      finish(null);
+    }
+    $("askForm").addEventListener("submit", submit);
+    $("askCancel").addEventListener("click", cancel);
+    dialog.addEventListener("cancel", cancel);
+    // Each question gets a number, so a helper (or a test) can tell two identical questions apart.
+    dialog.dataset.seq = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    dialog.showModal();
+    (options.input ? input : options.choices ? select : $("askOk")).focus();
+  });
+}
+
+// The base screens' questions, moved into the page.
+reject = async function (item) {
+  const reason = await ask("Reason for rejecting " + item.work_order, { input: true, ok: "Reject", danger: true });
+  if (reason) {
+    run(() => api("/api/requests/" + item.id + "/reject", { method: "POST", body: { reason } }));
+  }
+};
+
+transferLot = async function (lot) {
+  const station = await ask("Move " + lot.lot_number + " to which station?", { choices: ["RUH", "JED", "DMM"].filter((name) => name !== lot.station), ok: "Next" });
+  const quantity = station && await ask("Quantity to move, up to " + lot.quantity, { input: true, ok: "Transfer" });
+  if (quantity) {
+    run(() => api("/api/lots/" + lot.id + "/transfer", { method: "POST", body: { station, quantity } }));
+  }
+};
+
+holdLot = async function (lot) {
+  const reason = await ask("Reason for holding " + lot.lot_number, { input: true, ok: "Hold", danger: true });
+  if (reason) {
+    run(() => api("/api/lots/" + lot.id + "/hold", { method: "POST", body: { reason } }));
+  }
+};
+
+countLot = async function (lot) {
+  const counted = await ask("Counted quantity for " + lot.lot_number + " (system shows " + lot.quantity + ")", { input: true, ok: "Save count" });
+  if (counted !== null) {
+    run(() => api("/api/lots/" + lot.id + "/count", { method: "POST", body: { counted } }));
+  }
 };

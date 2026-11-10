@@ -35,6 +35,34 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     const js = async (expression) => { const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }); return r.result?.exceptionDetails ? "EXC " + r.result.exceptionDetails.exception?.description : r.result?.result?.value; };
     const until = async (expression, ms = 5000) => { for (let t = 0; t < ms; t += 100) { if (await js(expression)) return true; await sleep(100); } return false; };
     const notice = () => js('document.getElementById("notice").textContent');
+
+    // Answers the in-page question box the way a person would: type or choose, then OK or Cancel.
+    let answering = false;
+    let lastAnswered = null;
+    // A call on a tab that was just closed never answers; give up after a moment so the loop keeps going.
+    const loopJs = (expression) => Promise.race([js(expression), sleep(1500).then(() => null)]);
+    const answerLoop = globalThis.__answerLoop = setInterval(async () => {
+      if (answering || !ws || ws.readyState !== 1) return;
+      answering = true;
+      try {
+        const seq = await loopJs('document.getElementById("ask")?.open ? document.getElementById("ask").dataset.seq : null');
+        // Wait until the test has given an answer; never cancel on its behalf.
+        if (seq && seq !== lastAnswered && answers.length) {
+          lastAnswered = seq;
+          const text = await loopJs('document.getElementById("askText").textContent');
+          {
+            const answer = answers.length ? answers.shift() : null;
+            dialogs.push("ask: " + text);
+            await loopJs(answer === null
+              ? 'document.getElementById("askCancel").click(); true'
+              : `(() => { const a = ${JSON.stringify(String(answer))}; const i = document.getElementById("askInput"); const s = document.getElementById("askSelect");
+                  if (!s.hidden) { const o = [...s.options].find((x) => x.value.toLowerCase() === a.toLowerCase()); if (o) s.value = o.value; }
+                  if (!i.hidden) i.value = a; document.getElementById("askOk").click(); return true; })()`);
+          }
+        }
+      } catch {}
+      answering = false;
+    }, 120);
     // Each person gets a fresh browser tab, like a separate employee. Headless Chrome stops showing
     // prompts on a tab after a number of them, so one long-lived tab would hide real results.
     let current = null;
@@ -97,9 +125,10 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     answers.push("degraded", "Smoke at start");
     ok("change status button", await clickIn("#mxAssetRows tr", "GEN-201", "Change status") === "ok");
     ok("status changed", await until('[...document.querySelectorAll("#mxAssetRows tr")].find((r) => r.textContent.includes("GEN-201"))?.textContent.includes("Degraded")'), await notice());
-    answers.push("broken");
     await clickIn("#mxAssetRows tr", "GEN-201", "Change status");
-    ok("bad status explained", await until('document.getElementById("notice").textContent === "Choose the status and write a note"'));
+    ok("status is chosen from a list without the current one", await until('document.getElementById("ask").open && [...document.getElementById("askSelect").options].map((o) => o.value).join() === "Operational,Down"'));
+    answers.push(null);
+    ok("cancel closes the question", await until('!document.getElementById("ask").open'));
     ok("history button", await clickIn("#mxAssetRows tr", "GEN-201", "History") === "ok" && await until('!document.getElementById("mxDetail").hidden && document.getElementById("mxDetailList").textContent.includes("Smoke at start")'));
     await js('document.getElementById("mxDetailClose").click(); true');
     ok("close detail", await js('document.getElementById("mxDetail").hidden'));
@@ -151,7 +180,7 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     ok("grant authorisation", await until('[...document.querySelectorAll("#mxAuthRows tr")].some((r) => r.textContent.includes("Majed") && r.textContent.includes("Simulator") && r.textContent.includes("Valid"))'), await notice());
     answers.push(null);
     await clickIn("#mxAuthRows tr", "Simulator", "Revoke"); await sleep(500);
-    ok("revoke asks first", dialogs.at(-1).startsWith("confirm: Revoke Simulator for") && await js('[...document.querySelectorAll("#mxAuthRows tr")].some((r) => r.textContent.includes("Majed") && r.textContent.includes("Simulator") && r.textContent.includes("Valid"))'));
+    ok("revoke asks first", dialogs.at(-1).startsWith("ask: Revoke Simulator for") && await js('[...document.querySelectorAll("#mxAuthRows tr")].some((r) => r.textContent.includes("Majed") && r.textContent.includes("Simulator") && r.textContent.includes("Valid"))'));
     answers.push("yes");
     await clickIn("#mxAuthRows tr", "Majed", "Revoke");
     ok("revoked", await until('[...document.querySelectorAll("#mxAuthRows tr")].some((r) => r.textContent.includes("Revoked"))'), await notice());
@@ -167,7 +196,7 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
   } catch (error) {
     fails.push("crashed: " + (error.stack || error));
   }
-  try { ws.close(); } catch {}
+  clearInterval(globalThis.__answerLoop); try { ws.close(); } catch {}
   browser.kill(); server.kill(); await sleep(600);
   for (const d of [data, profile]) { try { fs.rmSync(d, { recursive: true, force: true }); } catch {} }
   console.log("PASS " + pass + " FAIL " + fails.length);

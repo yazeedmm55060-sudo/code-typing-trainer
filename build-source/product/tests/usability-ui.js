@@ -19,7 +19,7 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
   try {
     for (let i = 0; i < 80; i++) { try { if ((await fetch(URL + "api/health")).ok) break; } catch {} await sleep(150); }
     for (let i = 0; i < 80; i++) { try { if ((await fetch("http://127.0.0.1:" + DEBUG + "/json/version")).ok) break; } catch {} await sleep(250); }
-    let id = 0; const waiting = new Map(); const answers = []; const errors = [];
+    let id = 0; const waiting = new Map(); const answers = []; const dialogs = []; const errors = [];
     const send = (method, params = {}) => new Promise((r) => { const n = ++id; waiting.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
     const onMessage = (m) => {
       const d = JSON.parse(m.data);
@@ -34,6 +34,34 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     const js = async (expression) => { const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }); return r.result?.exceptionDetails ? "EXC " + r.result.exceptionDetails.exception?.description : r.result?.result?.value; };
     const until = async (expression, ms = 5000) => { for (let t = 0; t < ms; t += 100) { if (await js(expression)) return true; await sleep(100); } return false; };
     const notice = () => js('document.getElementById("notice").textContent');
+
+    // Answers the in-page question box the way a person would: type or choose, then OK or Cancel.
+    let answering = false;
+    let lastAnswered = null;
+    // A call on a tab that was just closed never answers; give up after a moment so the loop keeps going.
+    const loopJs = (expression) => Promise.race([js(expression), sleep(1500).then(() => null)]);
+    const answerLoop = globalThis.__answerLoop = setInterval(async () => {
+      if (answering || !ws || ws.readyState !== 1) return;
+      answering = true;
+      try {
+        const seq = await loopJs('document.getElementById("ask")?.open ? document.getElementById("ask").dataset.seq : null');
+        // Wait until the test has given an answer; never cancel on its behalf.
+        if (seq && seq !== lastAnswered && answers.length) {
+          lastAnswered = seq;
+          const text = await loopJs('document.getElementById("askText").textContent');
+          {
+            const answer = answers.length ? answers.shift() : null;
+            dialogs.push("ask: " + text);
+            await loopJs(answer === null
+              ? 'document.getElementById("askCancel").click(); true'
+              : `(() => { const a = ${JSON.stringify(String(answer))}; const i = document.getElementById("askInput"); const s = document.getElementById("askSelect");
+                  if (!s.hidden) { const o = [...s.options].find((x) => x.value.toLowerCase() === a.toLowerCase()); if (o) s.value = o.value; }
+                  if (!i.hidden) i.value = a; document.getElementById("askOk").click(); return true; })()`);
+          }
+        }
+      } catch {}
+      answering = false;
+    }, 120);
     let current = null;
     async function signIn(user, phone) {
       if (ws) { try { ws.close(); } catch {} }
@@ -129,7 +157,7 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
   } catch (error) {
     fails.push("crashed: " + (error.stack || error));
   }
-  try { ws.close(); } catch {}
+  clearInterval(globalThis.__answerLoop); try { ws.close(); } catch {}
   browser.kill(); server.kill(); await sleep(600);
   for (const d of [data, profile]) { try { fs.rmSync(d, { recursive: true, force: true }); } catch {} }
   console.log("PASS " + pass + " FAIL " + fails.length);

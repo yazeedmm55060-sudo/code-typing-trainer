@@ -1,15 +1,21 @@
     <section id="viewMaint" class="view" hidden>
-      <div class="add">
+      <div class="section-head">
+        <h2>Readiness</h2>
         <select id="mxScope" aria-label="Stations shown">
           <option value="station">My station</option>
           <option value="all">All stations</option>
         </select>
       </div>
-      <h2>Readiness</h2>
       <section class="stats" id="mxCards"></section>
       <div class="scroll"><table><thead><tr><th>Customer</th><th>Equipment</th><th>Down</th><th>Degraded</th><th>Availability 30 days</th></tr></thead><tbody id="mxCustomerRows"></tbody></table></div>
 
-      <h2>Work orders</h2>
+      <div class="section-head">
+        <h2>Work orders</h2>
+        <select id="mxOrderFilter" aria-label="Work order filter">
+          <option value="open">Open work orders</option>
+          <option value="all">All work orders</option>
+        </select>
+      </div>
       <p id="mxMessage" class="alt-hint" role="status" hidden></p>
       <form id="mxNewOrder" class="add" hidden>
         <select id="moAsset" aria-label="Equipment"></select>
@@ -53,12 +59,6 @@
         <button type="submit">Save quality check</button>
         <button id="mqCancel" type="button" class="quiet">Cancel</button>
       </form>
-      <div class="add">
-        <select id="mxOrderFilter" aria-label="Work order filter">
-          <option value="open">Open work orders</option>
-          <option value="all">All work orders</option>
-        </select>
-      </div>
       <div class="scroll"><table><thead><tr><th>Work order</th><th>Equipment</th><th>Customer</th><th>Priority</th><th>Type</th><th>Status</th><th>Technician</th><th>Due</th><th></th></tr></thead><tbody id="mxOrderRows"></tbody></table></div>
       <section id="mxDetail" class="card wide" hidden>
         <h2 id="mxDetailTitle"></h2>

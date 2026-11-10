@@ -139,8 +139,8 @@ async function showAlternates(item) {
     cell(row, alt.note);
     const action = cell(row, "");
     if (alt.free >= item.quantity) {
-      addButton(action, "Use this part", () => {
-        const reason = prompt("Reason for using " + alt.number + " instead of " + found.part.number);
+      addButton(action, "Use this part", async () => {
+        const reason = await ask("Reason for using " + alt.number + " instead of " + found.part.number, { input: true, ok: "Use this part" });
         if (reason) {
           run(async () => {
             await api("/api/requests/" + item.id + "/substitute", { method: "POST", body: { alternateId: alt.id, reason } });
@@ -184,8 +184,8 @@ async function updateAltHint() {
 
 $("part").addEventListener("change", updateAltHint);
 
-function raiseSuspect(lot) {
-  const reason = prompt("Why is lot " + lot.lot_number + " of " + lot.number + " suspect? All stations will stop using it.");
+async function raiseSuspect(lot) {
+  const reason = await ask("Why is lot " + lot.lot_number + " of " + lot.number + " suspect? All stations will stop using it.", { input: true, ok: "Suspect", danger: true });
   if (!reason) {
     return;
   }
@@ -245,14 +245,14 @@ function drawSuspects(reports) {
   });
 }
 
-function closeSuspect(report, outcome) {
-  const note = prompt(outcome === "Cleared"
+async function closeSuspect(report, outcome) {
+  const note = await ask(outcome === "Cleared"
     ? "Inspection result that clears lot " + report.lot_number
-    : "Reason for scrapping all stock of lot " + report.lot_number);
+    : "Reason for scrapping all stock of lot " + report.lot_number, { input: true });
   if (!note) {
     return;
   }
-  if (outcome === "Scrapped" && !confirm("Scrap all remaining stock of lot " + report.lot_number + " at every station? This cannot be undone.")) {
+  if (outcome === "Scrapped" && !(await ask("Scrap all remaining stock of lot " + report.lot_number + " at every station? This cannot be undone.", { ok: "Scrap all stock", danger: true }))) {
     return;
   }
   run(() => api("/api/suspect/" + report.id + "/close", { method: "POST", body: { outcome, note } }));
@@ -306,9 +306,9 @@ function openReturn(unit) {
   $("rrCertificate").focus();
 }
 
-function scrapUnit(unit) {
-  const note = prompt("Reason for scrapping " + unit.serial);
-  if (note && confirm("Scrap unit " + unit.serial + "? This cannot be undone.")) {
+async function scrapUnit(unit) {
+  const note = await ask("Reason for scrapping " + unit.serial, { input: true });
+  if (note && (await ask("Scrap unit " + unit.serial + "? This cannot be undone.", { ok: "Scrap", danger: true }))) {
     run(() => api("/api/units/" + unit.id + "/scrap", { method: "POST", body: { note } }));
   }
 }
@@ -353,8 +353,8 @@ function drawAlternateLinks(links) {
     const row = document.createElement("tr");
     [link.part_number, link.alternate_number, link.two_way ? "Yes" : "No", link.note, link.added_by].forEach((value) => cell(row, value));
     const action = cell(row, "");
-    addButton(action, "Remove", () => {
-      if (confirm("Remove the link between " + link.part_number + " and " + link.alternate_number + "?")) {
+    addButton(action, "Remove", async () => {
+      if (await ask("Remove the link between " + link.part_number + " and " + link.alternate_number + "?", { ok: "Remove", danger: true })) {
         run(() => api("/api/admin/alternates/remove", { method: "POST", body: { partId: link.part_id, alternateId: link.alternate_id } }));
       }
     });

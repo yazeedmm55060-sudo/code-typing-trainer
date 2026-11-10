@@ -98,6 +98,7 @@ window.PD_AR_EXTRA = {
   'Authorisation granted.': 'تم منح التفويض.', 'Authorisation revoked.': 'تم إلغاء التفويض.', 'User added. They must set their own password at first sign in.': 'تمت إضافة المستخدم، وسيغيّر كلمة المرور عند أول دخول.',
   'Account enabled.': 'تم تفعيل الحساب.', 'Account disabled.': 'تم إيقاف الحساب.', 'Temporary password set. The user must change it at next sign in.': 'تم تعيين كلمة مؤقتة، وسيغيّرها المستخدم عند الدخول.',
   'Part added.': 'تمت إضافة القطعة.', 'Stock added.': 'تمت إضافة الرصيد.', 'Saved.': 'تم الحفظ.', 'Set password': 'تعيين كلمة المرور',
+  'OK': 'موافق', 'Save count': 'حفظ الجرد', 'Answer': 'الإجابة', 'Choice': 'الاختيار',
   'Temporary password, 12 or more characters': 'كلمة مرور مؤقتة، 12 حرفًا أو أكثر', 'ALL (admin)': 'الكل (مدير النظام)', 'Returned to the technician.': 'أُرجع إلى الفني.'
 };
 
@@ -153,6 +154,8 @@ window.PD_PATTERNS_EXTRA = [
   [/^Maintenance recorded\. Next due (\S+)\.$/, 'تم تسجيل الصيانة. الموعد القادم $1.'],
   [/^Temporary password for (\S+)$/, 'كلمة مؤقتة للمستخدم $1'],
   [/^Disable (\S+)\? They will be signed out\.$/, 'إيقاف $1؟ سيتم تسجيل خروجه.'],
+  [/^New status for (\S+)$/, 'الحالة الجديدة للمعدة $1'],
+  [/^Move (\S+) to which station\?$/, 'نقل $1 إلى أي محطة؟'],
   [/^Missing (.+)$/, 'ناقص: $1'],
   [/^Part (.+) already exists$/, 'القطعة $1 موجودة من قبل'],
   [/^Part (.+) is repeated in the file$/, 'القطعة $1 مكررة في الملف'],

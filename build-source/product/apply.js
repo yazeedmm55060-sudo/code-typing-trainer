@@ -253,6 +253,12 @@ const patches = [
   },
   {
     file: "public/index.html",
+    why: "usability: questions shown in the page instead of browser pop-ups that Chrome can block",
+    find: "  </main>\n",
+    add: '  <dialog id="ask" aria-labelledby="askText">\n    <form id="askForm">\n      <p id="askText"></p>\n      <input id="askInput" autocomplete="off" aria-label="Answer">\n      <select id="askSelect" aria-label="Choice"></select>\n      <div class="ask-buttons">\n        <button id="askCancel" type="button" class="quiet">Cancel</button>\n        <button id="askOk" type="submit">OK</button>\n      </div>\n    </form>\n  </dialog>\n'
+  },
+  {
+    file: "public/index.html",
     why: "maintenance tab next to requests",
     find: '      <button type="button" data-view="viewInventory">Inventory</button>\n',
     add_before: '      <button type="button" data-view="viewMaint">Maintenance</button>\n'
@@ -371,6 +377,7 @@ module.exports = function applyProduct(rel) {
     "tests/maintenance.test.js": "tests/maintenance.test.js",
     "tests/maintenance-ui.js": "tests/maintenance-ui.js",
     "tests/usability-ui.js": "tests/usability-ui.js",
+    "tests/screens.js": "tests/screens.js",
     "public/features.js": "public/features.js",
     "public/features.css": "public/features.css",
     "public/i18n-extra.js": "public/i18n-extra.js",
