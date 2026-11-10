@@ -410,9 +410,23 @@ function install(app, given) {
     }
     const repairs = db.prepare(`SELECT COUNT(*) AS total, COALESCE(SUM(expected_at < ?), 0) AS late FROM units
       JOIN repair_orders ro ON ro.unit_id = units.id AND ro.status = 'Open' WHERE units.status = 'In repair'`).get(now);
+    // Free stock at the signed-in person's own station, so the part list does not
+    // promise stock that is really at another station.
+    const station = stations.includes(req.user.station) ? req.user.station : null;
+    const stationFree = {};
+    if (station) {
+      for (const row of db.prepare("SELECT part_id, SUM(quantity) AS total FROM lots WHERE station = ? AND status = 'Available' AND (expires_at IS NULL OR expires_at > ?) GROUP BY part_id").all(station, now)) {
+        stationFree[row.part_id] = row.total;
+      }
+      for (const row of db.prepare("SELECT part_id, SUM(quantity) AS total FROM requests WHERE station = ? AND status = 'Approved' GROUP BY part_id").all(station)) {
+        stationFree[row.part_id] = (stationFree[row.part_id] || 0) - row.total;
+      }
+    }
     res.json({
       alternates,
       inRepair,
+      station,
+      stationFree,
       stats: {
         inRepair: db.prepare("SELECT COUNT(*) AS total FROM units WHERE status IN ('Unserviceable', 'In repair')").get().total,
         lateRepairs: repairs.late,

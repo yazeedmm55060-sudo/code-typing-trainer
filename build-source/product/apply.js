@@ -71,6 +71,12 @@ const patches = [
   },
   {
     file: "server.js",
+    why: "usability: open requests first (oldest first, so the ones near their deadline lead), closed ones after",
+    find: "    ORDER BY CASE requests.priority WHEN 'AOG' THEN 0 WHEN 'Urgent' THEN 1 ELSE 2 END, requests.opened_at DESC LIMIT 300\n",
+    replace: "    ORDER BY CASE WHEN requests.status IN ('Submitted', 'Approved') THEN 0 ELSE 1 END,\n      CASE requests.priority WHEN 'AOG' THEN 0 WHEN 'Urgent' THEN 1 ELSE 2 END,\n      CASE WHEN requests.status IN ('Submitted', 'Approved') THEN requests.opened_at END,\n      requests.opened_at DESC LIMIT 300\n"
+  },
+  {
+    file: "server.js",
     why: "speed: the dashboard reuses one stock calculation instead of two",
     find: "function reorderList() {\n  return partRows().map((part) => {\n",
     replace: "function reorderList(rows = partRows()) {\n  return rows.map((part) => {\n"
@@ -223,6 +229,30 @@ const patches = [
   },
   {
     file: "public/index.html",
+    why: "usability: each person sees the requests that need their action first",
+    find: '      <button id="export" type="button">Export CSV</button>\n',
+    add_before: '      <select id="filterScope" aria-label="Show">\n        <option value="action">Needs my action</option>\n        <option value="mine">My requests</option>\n        <option value="station">My station</option>\n        <option value="overdue">Overdue</option>\n        <option value="all">All requests</option>\n      </select>\n'
+  },
+  {
+    file: "public/index.html",
+    why: "usability: station is chosen from a list, not typed (typos made users unusable)",
+    find: '        <input id="nuStation" placeholder="Station" autocomplete="off">\n',
+    replace: '        <select id="nuStation" aria-label="Station"><option>RUH</option><option>JED</option><option>DMM</option><option value="ALL">ALL (admin)</option></select>\n'
+  },
+  {
+    file: "public/index.html",
+    why: "usability: station is chosen from a list for opening stock",
+    find: '        <input id="olStation" placeholder="Station" autocomplete="off">\n',
+    replace: '        <select id="olStation" aria-label="Station"><option>RUH</option><option>JED</option><option>DMM</option></select>\n'
+  },
+  {
+    file: "public/index.html",
+    why: "security: temporary passwords are typed into a hidden field instead of a visible prompt",
+    find: '      <div class="scroll"><table><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Station</th><th>Status</th><th></th></tr></thead><tbody id="userRows"></tbody></table></div>\n',
+    add_before: '      <form id="resetForm" class="add" hidden>\n        <strong id="resetTitle"></strong>\n        <input id="resetPassword" type="password" placeholder="Temporary password, 12 or more characters" autocomplete="new-password">\n        <button type="submit">Set password</button>\n        <button id="resetCancel" type="button" class="quiet">Cancel</button>\n      </form>\n'
+  },
+  {
+    file: "public/index.html",
     why: "maintenance tab next to requests",
     find: '      <button type="button" data-view="viewInventory">Inventory</button>\n',
     add_before: '      <button type="button" data-view="viewMaint">Maintenance</button>\n'
@@ -267,7 +297,7 @@ const patches = [
     file: "public/index.html",
     why: "scripts",
     find: '  <script src="i18n.js"></script>\n  <script src="app.js"></script>\n',
-    replace: '  <script src="i18n-extra.js"></script>\n  <script src="i18n.js"></script>\n  <script src="app.js"></script>\n  <script src="features.js"></script>\n  <script src="maintenance.js"></script>\n'
+    replace: '  <script src="i18n-extra.js"></script>\n  <script src="i18n.js"></script>\n  <script src="app.js"></script>\n  <script src="features.js"></script>\n  <script src="maintenance.js"></script>\n  <script src="usability.js"></script>\n'
   },
   // ----- public/i18n.js -----
   {
@@ -337,8 +367,10 @@ module.exports = function applyProduct(rel) {
     "sheet-reader.js": "sheet-reader.js",
     "maintenance.js": "maintenance.js",
     "public/maintenance.js": "public/maintenance.js",
+    "public/usability.js": "public/usability.js",
     "tests/maintenance.test.js": "tests/maintenance.test.js",
     "tests/maintenance-ui.js": "tests/maintenance-ui.js",
+    "tests/usability-ui.js": "tests/usability-ui.js",
     "public/features.js": "public/features.js",
     "public/features.css": "public/features.css",
     "public/i18n-extra.js": "public/i18n-extra.js",

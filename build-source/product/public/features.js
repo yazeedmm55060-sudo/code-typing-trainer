@@ -73,10 +73,16 @@ function drawInventory() {
 drawParts = function (parts) {
   partList = parts;
   drawInventory();
-  const key = parts.map((part) => part.id + ":" + part.available + ":" + part.number + ":" + part.name).join("|");
+  const station = featureData.station;
+  const freeHere = (part) => Math.max(0, featureData.stationFree?.[part.id] || 0);
+  const key = (station || "") + parts.map((part) => part.id + ":" + part.available + ":" + (station ? freeHere(part) : "") + ":" + part.number + ":" + part.name).join("|");
   if ($("part").dataset.key !== key) {
     const options = document.createDocumentFragment();
-    parts.forEach((part) => options.append(new Option(part.number + " - " + part.name + " (" + part.available + " free)", part.id)));
+    // Show what is free at the person's own station first: that is what an approval checks.
+    const label = (part) => station
+      ? part.number + " - " + part.name + " (" + freeHere(part) + " free at " + station + ", " + part.available + " in all stations)"
+      : part.number + " - " + part.name + " (" + part.available + " free)";
+    parts.forEach((part) => options.append(new Option(label(part), part.id)));
     $("part").textContent = "";
     $("part").append(options);
     $("part").dataset.key = key;
@@ -110,7 +116,7 @@ drawRequests = function (items) {
   baseDrawRequests(items);
   [...$("requests").children].forEach((row, index) => {
     const item = items[index];
-    if (item.status === "Submitted" && session.role === "supervisor" && item.requested_by !== session.username) {
+    if (item.status === "Submitted" && session.role === "supervisor" && item.requested_by !== session.username && featureData.alternates[item.part_id]) {
       addButton(row.lastElementChild, "Alternates", () => run(() => showAlternates(item)));
     }
   });
@@ -183,10 +189,8 @@ function raiseSuspect(lot) {
   if (!reason) {
     return;
   }
-  run(async () => {
-    const result = await api("/api/lots/" + lot.id + "/suspect", { method: "POST", body: { reason } });
-    alert("Lot held at " + result.stations.join(", ") + ". Aircraft that received it: " + result.aircraft.length);
-  });
+  // The result message (stations held, aircraft affected) shows in the on-page notice.
+  run(() => api("/api/lots/" + lot.id + "/suspect", { method: "POST", body: { reason } }));
 }
 
 function drawSuspects(reports) {

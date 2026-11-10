@@ -1,4 +1,10 @@
     <section id="viewMaint" class="view" hidden>
+      <div class="add">
+        <select id="mxScope" aria-label="Stations shown">
+          <option value="station">My station</option>
+          <option value="all">All stations</option>
+        </select>
+      </div>
       <h2>Readiness</h2>
       <section class="stats" id="mxCards"></section>
       <div class="scroll"><table><thead><tr><th>Customer</th><th>Equipment</th><th>Down</th><th>Degraded</th><th>Availability 30 days</th></tr></thead><tbody id="mxCustomerRows"></tbody></table></div>
@@ -26,9 +32,9 @@
       </form>
       <form id="mxSubmit" class="add" hidden>
         <strong id="mxSubmitTitle"></strong>
-        <input id="msFindings" placeholder="What you found" autocomplete="off">
-        <input id="msAction" placeholder="What you did" autocomplete="off">
-        <select id="msTools" multiple size="4" aria-label="Calibrated tools used"></select>
+        <textarea id="msFindings" rows="3" placeholder="What you found"></textarea>
+        <textarea id="msAction" rows="3" placeholder="What you did"></textarea>
+        <fieldset class="tool-picks"><legend>Calibrated tools used</legend><div id="msTools"></div></fieldset>
         <button type="submit">Send to quality</button>
         <button id="msCancel" type="button" class="quiet">Cancel</button>
       </form>
@@ -65,14 +71,14 @@
       <h2>Preventive maintenance</h2>
       <form id="mxPmForm" class="add" hidden>
         <strong id="mxPmTitle"></strong>
-        <input id="mpFindings" placeholder="What you found" autocomplete="off">
-        <select id="mpTools" multiple size="4" aria-label="Calibrated tools used"></select>
+        <textarea id="mpFindings" rows="3" placeholder="What you found"></textarea>
+        <fieldset class="tool-picks"><legend>Calibrated tools used</legend><div id="mpTools"></div></fieldset>
         <button type="submit">Save</button>
         <button id="mpCancel" type="button" class="quiet">Cancel</button>
       </form>
       <div class="scroll"><table><thead><tr><th>Equipment</th><th>Task</th><th>Every</th><th>Last done</th><th>Next due</th><th>State</th><th></th></tr></thead><tbody id="mxPmRows"></tbody></table></div>
 
-      <h2>Equipment</h2>
+      <h2>Equipment list</h2>
       <div class="scroll"><table><thead><tr><th>Tag</th><th>Equipment</th><th>Type</th><th>Customer</th><th>Site</th><th>Station</th><th>Status</th><th>Availability 30 days</th><th>Open work orders</th><th>Next PM</th><th></th></tr></thead><tbody id="mxAssetRows"></tbody></table></div>
 
       <h2>Tools and calibration</h2>

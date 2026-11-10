@@ -13,12 +13,14 @@ refresh = async function () {
     api("/api/mx/pm"), api("/api/mx/tools"), api("/api/mx/authorizations"), api("/api/mx/types")
   ]);
   mx = { assets, orders, pm, tools, auths, types };
+  // "My station" keeps each person on the work they can actually do; the readiness figures stay company wide.
+  const here = (item) => $("mxScope").value === "all" || item.station === session.station;
   drawMxSummary(summary);
-  drawMxOrders(orders);
-  drawMxPm(pm);
-  drawMxAssets(assets);
-  drawMxTools(tools);
-  drawMxAuths(auths);
+  drawMxOrders(orders.filter(here));
+  drawMxPm(pm.filter(here));
+  drawMxAssets(assets.filter(here));
+  drawMxTools(tools.filter(here));
+  drawMxAuths(auths.filter(here));
   fillMxLists();
   if (session.role === "admin") {
     const users = await api("/api/admin/users");
@@ -115,14 +117,23 @@ function drawMxOrders(orders) {
   }
 }
 
-function usableTools(select) {
-  const chosen = new Set([...select.selectedOptions].map((option) => option.value));
-  select.textContent = "";
-  mx.tools.filter((tool) => tool.usable).forEach((tool) => {
-    const option = new Option(tool.tag + " - " + tool.name + " (" + tool.station + ")", tool.id);
-    option.selected = chosen.has(String(tool.id));
-    select.append(option);
+// Tick boxes for the calibrated tools at the person's own station: the ones they can really pick up.
+function usableTools(box) {
+  box.textContent = "";
+  const tools = mx.tools.filter((tool) => tool.usable && (tool.station === session.station || session.role === "admin"));
+  tools.forEach((tool) => {
+    const label = document.createElement("label");
+    const tick = document.createElement("input");
+    tick.type = "checkbox";
+    tick.value = tool.id;
+    label.append(tick, " " + tool.tag + " - " + tool.name);
+    box.append(label);
   });
+  if (tools.length === 0) {
+    const empty = document.createElement("span");
+    empty.textContent = "No calibrated tools at your station";
+    box.append(empty);
+  }
 }
 
 function openMxSubmit(order) {
@@ -288,6 +299,7 @@ function fillMxLists() {
 }
 
 $("mxOrderFilter").addEventListener("change", () => run(async () => {}));
+$("mxScope").addEventListener("change", () => run(async () => {}));
 $("mxDetailClose").addEventListener("click", () => {
   $("mxDetail").hidden = true;
 });
@@ -301,7 +313,7 @@ $("mpCancel").addEventListener("click", () => {
   $("mxPmForm").hidden = true;
 });
 
-const chosenTools = (select) => [...select.selectedOptions].map((option) => Number(option.value));
+const chosenTools = (box) => [...box.querySelectorAll("input:checked")].map((tick) => Number(tick.value));
 
 $("mxNewOrder").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -314,6 +326,9 @@ $("mxNewOrder").addEventListener("submit", (event) => {
 
 $("mxSubmit").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (!mxOrder) {
+    return;
+  }
   run(async () => {
     await api("/api/mx/work-orders/" + mxOrder.id + "/submit", { method: "POST", body: { findings: $("msFindings").value, action: $("msAction").value, toolIds: chosenTools($("msTools")) } });
     $("mxSubmit").reset();
@@ -323,6 +338,9 @@ $("mxSubmit").addEventListener("submit", (event) => {
 
 $("mxQa").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (!mxOrder) {
+    return;
+  }
   run(async () => {
     const result = await api("/api/mx/work-orders/" + mxOrder.id + "/qa", { method: "POST", body: { decision: $("mqDecision").value, assetStatus: $("mqAssetStatus").value, note: $("mqNote").value } });
     $("mxQa").reset();
@@ -333,6 +351,9 @@ $("mxQa").addEventListener("submit", (event) => {
 
 $("mxPmForm").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (!mxPlan) {
+    return;
+  }
   run(async () => {
     await api("/api/mx/pm/" + mxPlan.id + "/done", { method: "POST", body: { findings: $("mpFindings").value, toolIds: chosenTools($("mpTools")) } });
     $("mxPmForm").reset();

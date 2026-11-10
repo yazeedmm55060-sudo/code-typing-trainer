@@ -83,7 +83,22 @@ window.PD_AR_EXTRA = {
   'That tool tag already exists': 'رمز الأداة موجود', 'This tool is retired': 'الأداة خارج الخدمة', 'The calibration certificate number is required': 'رقم شهادة المعايرة مطلوب',
   'Check the user, scope and days': 'راجع المستخدم والنطاق والأيام',
   'Quality authorisation is for supervisors, equipment authorisation is for technicians': 'تفويض الجودة للمشرفين، وتفويض المعدات للفنيين',
-  'Authorisation not found': 'التفويض غير موجود', 'Returned to the technician.': 'أُرجع إلى الفني.'
+  'Authorisation not found': 'التفويض غير موجود',
+  // usability fixes
+  'Needs my action': 'بانتظار إجرائي', 'My requests': 'طلباتي', 'My station': 'محطتي', 'All requests': 'كل الطلبات', 'All stations': 'كل المحطات', 'Show': 'العرض', 'Stations shown': 'المحطات المعروضة',
+  'Equipment list': 'قائمة المعدات', 'No calibrated tools at your station': 'لا توجد أدوات معايرة في محطتك',
+  'Nothing here. Choose All requests to see the rest.': 'لا يوجد شيء هنا. اختر «كل الطلبات» لعرض الباقي.', 'No requests.': 'لا توجد طلبات.',
+  'Quantity must be a whole number, 1 or more': 'الكمية رقم صحيح، 1 أو أكثر', 'Write the work order number': 'اكتب رقم أمر العمل', 'Write the aircraft or equipment': 'اكتب الطائرة أو المعدة',
+  'Write the reason for the request': 'اكتب سبب الطلب', 'Write the fault': 'اكتب العطل', 'Write the inspection note': 'اكتب ملاحظة الفحص',
+  'Request approved. The stock is reserved.': 'تم اعتماد الطلب، والكمية محجوزة.', 'Request issued.': 'تم صرف الطلب.', 'Request rejected.': 'تم رفض الطلب.',
+  'Lot held.': 'تم حجز الدفعة.', 'Lot released.': 'تم فك حجز الدفعة.', 'Report closed. The stock is back in use.': 'أُغلق البلاغ، والمخزون رجع للاستخدام.', 'Report closed. The stock is scrapped.': 'أُغلق البلاغ، وأُتلف المخزون.',
+  'Removal registered.': 'تم تسجيل الفك.', 'Unit scrapped.': 'تم إتلاف القطعة.', 'Parts linked.': 'تم ربط القطعتين.', 'Link removed.': 'تمت إزالة الربط.',
+  'Work started.': 'بدأ العمل.', 'Marked as waiting for parts.': 'تم التحويل إلى انتظار القطع.', 'Sent to quality.': 'أُرسل للجودة.', 'Calibration recorded.': 'تم تسجيل المعايرة.',
+  'Status changed.': 'تم تغيير الحالة.', 'Equipment added.': 'تمت إضافة المعدة.', 'Plan added.': 'تمت إضافة الخطة.', 'Tool added.': 'تمت إضافة الأداة.',
+  'Authorisation granted.': 'تم منح التفويض.', 'Authorisation revoked.': 'تم إلغاء التفويض.', 'User added. They must set their own password at first sign in.': 'تمت إضافة المستخدم، وسيغيّر كلمة المرور عند أول دخول.',
+  'Account enabled.': 'تم تفعيل الحساب.', 'Account disabled.': 'تم إيقاف الحساب.', 'Temporary password set. The user must change it at next sign in.': 'تم تعيين كلمة مؤقتة، وسيغيّرها المستخدم عند الدخول.',
+  'Part added.': 'تمت إضافة القطعة.', 'Stock added.': 'تمت إضافة الرصيد.', 'Saved.': 'تم الحفظ.', 'Set password': 'تعيين كلمة المرور',
+  'Temporary password, 12 or more characters': 'كلمة مرور مؤقتة، 12 حرفًا أو أكثر', 'ALL (admin)': 'الكل (مدير النظام)', 'Returned to the technician.': 'أُرجع إلى الفني.'
 };
 
 window.PD_PATTERNS_EXTRA = [
@@ -125,6 +140,19 @@ window.PD_PATTERNS_EXTRA = [
   [/^Released\. Certificate of release (\S+)$/, 'تم الإفراج. شهادة الإفراج $1'],
   [/^Send (\S+) to quality$/, 'إرسال $1 للجودة'],
   [/^Quality check (\S+) - (\S+)$/, 'فحص جودة $1 - $2'],
+  [/^(.+) \((-?\d+) free at (\w+), (-?\d+) in all stations\)$/, '$1 (متاح $2 في $3، و$4 في كل المحطات)'],
+  [/^Request (\d+) sent\. Track it in your requests\.$/, 'تم إرسال الطلب $1. تابعه في «طلباتي».'],
+  [/^Part changed to (\S+)\.$/, 'تم تغيير القطعة إلى $1.'],
+  [/^Purchase order (\S+) created\.$/, 'تم إنشاء أمر الشراء $1.'],
+  [/^Received (\d+)\. The order is closed\.$/, 'تم استلام $1، وأُغلق الأمر.'],
+  [/^Received (\d+)\.$/, 'تم استلام $1.'],
+  [/^Moved (\d+) to (\w+)\.$/, 'تم نقل $1 إلى $2.'],
+  [/^Count saved\. Difference (-?\d+)\.$/, 'تم حفظ الجرد. الفرق $1.'],
+  [/^Sent to repair\. Repair order (\S+)\.$/, 'أُرسلت للإصلاح. أمر الإصلاح $1.'],
+  [/^Received from repair as lot (\S+)\.$/, 'استُلمت من الإصلاح كدفعة $1.'],
+  [/^Maintenance recorded\. Next due (\S+)\.$/, 'تم تسجيل الصيانة. الموعد القادم $1.'],
+  [/^Temporary password for (\S+)$/, 'كلمة مؤقتة للمستخدم $1'],
+  [/^Disable (\S+)\? They will be signed out\.$/, 'إيقاف $1؟ سيتم تسجيل خروجه.'],
   [/^Missing (.+)$/, 'ناقص: $1'],
   [/^Part (.+) already exists$/, 'القطعة $1 موجودة من قبل'],
   [/^Part (.+) is repeated in the file$/, 'القطعة $1 مكررة في الملف'],

@@ -90,3 +90,188 @@ input[type="file"] {
     border-color: #999;
   }
 }
+
+/* ---------- usability fixes (2026-11-10) ---------- */
+/* Messages float at the bottom of the screen, so they are seen wherever the page is scrolled. */
+#notice {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(680px, calc(100vw - 32px));
+  min-height: 0;
+  margin: 0;
+  padding: 12px 18px;
+  background: #13283a;
+  color: #fff;
+  border: 1px solid var(--blue);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+#notice:empty {
+  display: none;
+}
+
+#notice.error {
+  background: #3a1c18;
+  border-color: var(--red);
+}
+
+input.invalid,
+textarea.invalid {
+  border-color: var(--red);
+  outline: 1px solid var(--red);
+}
+
+textarea {
+  min-width: 240px;
+  padding: 10px 14px;
+  background: var(--panel);
+  color: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+.tool-picks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.tool-picks legend {
+  padding: 0 6px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+}
+
+.tool-picks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* Figures you can click. */
+.tile-link {
+  cursor: pointer;
+}
+
+.tile-link:hover,
+.tile-link:focus-visible {
+  border-color: var(--blue);
+  outline: none;
+}
+
+/* The maintenance screen has its own figures. */
+body[data-screen="viewMaint"] #app > .stats {
+  display: none;
+}
+
+.stats {
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+}
+
+#search {
+  min-width: 300px;
+}
+
+#mxOrderRows td:first-child,
+#requests td:nth-child(2) {
+  white-space: nowrap;
+}
+
+#logout {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 1150px) {
+  .logo {
+    height: 72px;
+  }
+
+  .brand strong {
+    font-size: 26px;
+  }
+
+  h1 {
+    margin-inline-start: 12px;
+    padding-inline-start: 12px;
+    font-size: 24px;
+  }
+}
+
+/* Phones: technicians in the field. */
+@media (max-width: 640px) {
+  body {
+    padding: 14px;
+  }
+
+  .logo {
+    height: 48px;
+  }
+
+  .brand strong {
+    font-size: 20px;
+  }
+
+  .brand span,
+  #who {
+    font-size: 12px;
+  }
+
+  h1 {
+    flex-basis: 100%;
+    order: 5;
+    margin: 4px 0 0;
+    padding: 0;
+    border: 0;
+    font-size: 20px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .stats div {
+    padding: 10px 12px;
+  }
+
+  .stats b {
+    font-size: 24px;
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .add > input,
+  .add > select,
+  .add > textarea,
+  .add > fieldset,
+  #search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .card {
+    max-width: none;
+  }
+}
+
+/* The request just sent. */
+#requests tr.fresh td {
+  background: rgba(75, 150, 207, 0.22);
+}

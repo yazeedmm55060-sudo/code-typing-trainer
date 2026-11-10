@@ -230,7 +230,10 @@ app.get("/api/requests", requireUser, (req, res) => {
     JOIN parts ON parts.id = requests.part_id
     JOIN users ON users.username = requests.requested_by
     ${filter}
-    ORDER BY CASE requests.priority WHEN 'AOG' THEN 0 WHEN 'Urgent' THEN 1 ELSE 2 END, requests.opened_at DESC LIMIT 300
+    ORDER BY CASE WHEN requests.status IN ('Submitted', 'Approved') THEN 0 ELSE 1 END,
+      CASE requests.priority WHEN 'AOG' THEN 0 WHEN 'Urgent' THEN 1 ELSE 2 END,
+      CASE WHEN requests.status IN ('Submitted', 'Approved') THEN requests.opened_at END,
+      requests.opened_at DESC LIMIT 300
   `).all(...values);
   res.json(rows.map(present));
 });

@@ -57,8 +57,8 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'product', 'public', 'i1
 const AR2 = { ...sandbox.window.PD_AR_EXTRA, ...AR }, PAT2 = [...sandbox.window.PD_PATTERNS_EXTRA, ...PAT];
 const known2 = t => Object.hasOwn(AR2, t) || PAT2.some(([re]) => re.test(t));
 const relHtml = fs.readFileSync(path.join(rel, 'public', 'index.html'), 'utf8');
-const fServer = fs.readFileSync(path.join(rel, 'features.js'), 'utf8') + fs.readFileSync(path.join(rel, 'sheet-reader.js'), 'utf8') + fs.readFileSync(path.join(rel, 'server.js'), 'utf8');
-const fClient = fs.readFileSync(path.join(rel, 'public', 'features.js'), 'utf8');
+const fServer = fs.readFileSync(path.join(rel, 'maintenance.js'), 'utf8') + fs.readFileSync(path.join(rel, 'features.js'), 'utf8') + fs.readFileSync(path.join(rel, 'sheet-reader.js'), 'utf8') + fs.readFileSync(path.join(rel, 'server.js'), 'utf8');
+const fClient = ['features.js', 'maintenance.js', 'usability.js'].map((f) => fs.readFileSync(path.join(rel, 'public', f), 'utf8')).join('\n');
 const need2 = new Set();
 const body2 = relHtml.slice(relHtml.indexOf('<body>')).replace(/<script[\s\S]*?<\/script>/g, '');
 for (const m of body2.matchAll(/>([^<>]+)</g)) { const t = m[1].trim(); if (t && !/^\d+$/.test(t)) need2.add(t); }

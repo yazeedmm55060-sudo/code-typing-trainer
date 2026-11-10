@@ -57,7 +57,7 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     }
     const clickIn = (selector, rowText, label) => js(`(() => { const row = [...document.querySelectorAll(${JSON.stringify(selector)})].find((r) => r.textContent.includes(${JSON.stringify(rowText)})); if (!row) return "no row"; const b = [...row.querySelectorAll("button")].find((x) => x.textContent === ${JSON.stringify(label)}); if (!b) return "no button"; b.click(); return "ok"; })()`);
     const rowText = (selector, text) => js(`[...document.querySelectorAll(${JSON.stringify(selector)})].find((r) => r.textContent.includes(${JSON.stringify(text)}))?.textContent || ""`);
-    const pickTool = (select, tag) => js(`(() => { const s = document.getElementById("${select}"); const o = [...s.options].find((x) => x.textContent.startsWith("${tag} ")); if (!o) return false; o.selected = true; return true; })()`);
+    const pickTool = (box, tag) => js(`(() => { const l = [...document.querySelectorAll("#${box} label")].find((x) => x.textContent.trim().startsWith("${tag} ")); if (!l) return false; l.querySelector("input").checked = true; return true; })()`);
 
     // ---------- technician ----------
     ok("technician opens maintenance", await signIn("tech"));
@@ -77,12 +77,15 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     await clickIn("#mxOrderRows tr", number, "Start");
     await until(`[...document.querySelectorAll("#mxOrderRows tr")].find((r) => r.textContent.includes("${number}"))?.textContent.includes("In work")`);
     ok("send to quality opens form", await clickIn("#mxOrderRows tr", number, "Send to quality") === "ok" && await js('!document.getElementById("mxSubmit").hidden'));
-    ok("expired tool not offered", await js('![...document.getElementById("msTools").options].some((o) => o.textContent.startsWith("TL-003"))') && await js('[...document.getElementById("msTools").options].some((o) => o.textContent.startsWith("TL-001"))'));
+    const offered = await js('[...document.querySelectorAll("#msTools label")].map((l) => l.textContent.trim().split(" ")[0]).join()');
+    ok("only calibrated tools at my station offered", offered.split(",").sort().join() === "TL-001,TL-002", offered);
     await js('document.getElementById("msCancel").click(); true');
     ok("cancel hides form", await js('document.getElementById("mxSubmit").hidden'));
     await clickIn("#mxOrderRows tr", number, "Send to quality");
     await js('document.querySelector("#mxSubmit button[type=submit]").click(); true');
-    ok("missing tools explained", await until('document.getElementById("notice").textContent === "Write what you found and what you did" || document.getElementById("notice").textContent === "Choose the measuring tools you used"'), await notice());
+    ok("missing findings named and focused", await until('document.getElementById("notice").textContent === "Write what you found"') && await js('document.activeElement.id') === "msFindings");
+    await js('document.getElementById("msFindings").value = "x"; document.getElementById("msAction").value = "y"; document.querySelector("#mxSubmit button[type=submit]").click(); true');
+    ok("missing tools explained by the server", await until('document.getElementById("notice").textContent === "Choose the measuring tools you used"'), await notice());
     await pickTool("msTools", "TL-001");
     await js('document.getElementById("msFindings").value = "Driver board failed"; document.getElementById("msAction").value = "Replaced board, tested video"; document.querySelector("#mxSubmit button[type=submit]").click(); true');
     ok("awaiting quality", await until(`[...document.querySelectorAll("#mxOrderRows tr")].find((r) => r.textContent.includes("${number}"))?.textContent.includes("Awaiting QA")`), await notice());
@@ -124,7 +127,8 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     ok("equipment operational", (await rowText("#mxAssetRows tr", "RDR-101")).includes("Operational"));
     await js('document.getElementById("mxOrderFilter").value = "all"; document.getElementById("mxOrderFilter").dispatchEvent(new Event("change")); true');
     ok("all filter shows closed with CRS", await until(`/CRS-\\d+/.test([...document.querySelectorAll("#mxOrderRows tr")].find((r) => r.textContent.includes("${number}"))?.textContent || "")`));
-    ok("supervisor sees all authorisations", await js('[...document.querySelectorAll("#mxAuthRows tr")].some((r) => r.textContent.includes("Nawaf"))'));
+    await js('document.getElementById("mxScope").value = "all"; document.getElementById("mxScope").dispatchEvent(new Event("change")); true');
+    ok("supervisor sees all authorisations", await until('[...document.querySelectorAll("#mxAuthRows tr")].some((r) => r.textContent.includes("Nawaf"))'), await js('[...document.querySelectorAll("#mxAuthRows tr")].length'));
 
     // ---------- storekeeper calibrates ----------
     await signIn("store");
@@ -132,7 +136,7 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     answers.push("CAL-2026-114");
     ok("calibration button", await clickIn("#mxToolRows tr", "TL-003", "Record calibration") === "ok");
     ok("tool calibrated", await until('[...document.querySelectorAll("#mxToolRows tr")].find((r) => r.textContent.includes("TL-003"))?.textContent.includes("Calibrated")'), await notice());
-    ok("other station tools have no button", await clickIn("#mxToolRows tr", "TL-011", "Record calibration") === "no button");
+    ok("other station tools hidden in my station view", await clickIn("#mxToolRows tr", "TL-011", "Record calibration") === "no row");
 
     // ---------- admin ----------
     await signIn("admin");
@@ -154,7 +158,8 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
 
     // ---------- Arabic ----------
     await js('document.getElementById("lang").value = "ar"; document.getElementById("lang").dispatchEvent(new Event("change")); true'); await sleep(400);
-    ok("arabic tab and cards", await js('document.querySelector(\'[data-view="viewMaint"]\').textContent') === "الصيانة" && await js('document.querySelector("#mxCards span").textContent') === "الجاهزية خلال 30 يومًا");
+    const arabic = [await js('document.querySelector(\'[data-view="viewMaint"]\').textContent'), await js('document.querySelector("#mxCards span").textContent')];
+    ok("arabic tab and cards", arabic[0] === "الصيانة" && arabic[1] === "الجاهزية خلال 30 يومًا", arabic);
     await js('document.getElementById("lang").value = "en"; document.getElementById("lang").dispatchEvent(new Event("change")); true');
 
     ok("no page errors", errors.length === 0, errors);

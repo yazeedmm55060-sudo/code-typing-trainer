@@ -54,7 +54,10 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
       await send("Page.navigate", { url: URL }); await sleep(300);
       await until('document.readyState === "complete" && !!document.getElementById("login")');
       await js(`document.getElementById("username").value = "${user}"; document.getElementById("password").value = "demo1234"; document.querySelector("#login button[type=submit]").click(); true`);
-      return until('!document.getElementById("app").hidden && document.querySelectorAll("#parts tr").length > 0', 6000);
+      const signedIn = await until('!document.getElementById("app").hidden && document.querySelectorAll("#parts tr").length > 0', 6000);
+      await js('document.getElementById("filterScope").value = "all"; document.getElementById("filterScope").dispatchEvent(new Event("change")); true');
+      await until('document.querySelectorAll("#requests tr").length > 5');
+      return signedIn;
     }
     const tab = (view) => js(`document.querySelector('[data-view="${view}"]').click(); !document.getElementById("${view}").hidden`);
     // click the first button with this text inside a row whose text contains `rowText`
@@ -149,7 +152,7 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     ok("lots tab", await tab("viewLots"));
     answers.push("Wrong certificate");
     ok("suspect button", await clickIn("#lots tr", "UI-LOT-1", "Suspect") === "ok");
-    ok("suspect alert", await until('document.getElementById("suspectOpen").textContent === "1"') && dialogs.some((d) => d === "alert: Lot held at RUH. Aircraft that received it: 1"), dialogs.slice(-2));
+    ok("suspect message on the page", await until('document.getElementById("suspectOpen").textContent === "1"') && await until('document.getElementById("notice").textContent === "Lot held at RUH. Aircraft that received it: 1"'), await notice());
     ok("lot shows suspect", await js('[...document.querySelectorAll("#lots tr")].find((r) => r.textContent.includes("UI-LOT-1")).children[7].textContent') === "Suspect");
     ok("suspect tab", await tab("viewSuspect"));
     ok("suspect card with aircraft", await js('document.querySelector("#suspectList .suspect.open")?.textContent.includes("HZ-UI1")'));
