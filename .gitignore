@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Local databases and secrets
+*.db
+*.db-wal
+*.db-shm
+.env
+data/
+backups/
+
+# Logs
+*.log

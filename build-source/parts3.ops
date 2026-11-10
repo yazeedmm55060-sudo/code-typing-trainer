@@ -1,0 +1,690 @@
+#### from=    location TEXT NOT NULL, ⟫ المحطة والرف والموقع.
+#### to=    minimum INTEGER NOT NULL, ⟫ حد إعادة الطلب.
+    minimum INTEGER NOT NULL, ⟫ حد إعادة الطلب.
+#### end
+#### from=    lead_days INTEGER NOT NULL, ⟫ مدة التوريد بالأيام.
+#### to=    expires_at INTEGER ⟫ انتهاء الصلاحية، وقد يكون فارغًا.
+    lead_days INTEGER NOT NULL ⟫ مدة التوريد بالأيام.
+#### end
+#### from=  CREATE TABLE IF NOT EXISTS movements (
+#### to=    at INTEGER NOT NULL ⟫ متى حدثت.
+  CREATE TABLE IF NOT EXISTS lots ( ⟫ كل دفعة وصلت للمستودع، وهذا أساس التتبع.
+    id INTEGER PRIMARY KEY, ⟫ رقم داخلي.
+    part_id INTEGER NOT NULL REFERENCES parts(id), ⟫ القطعة.
+    lot_number TEXT NOT NULL, ⟫ رقم الدفعة.
+    certificate TEXT NOT NULL, ⟫ شهادة الصلاحية، ولا استلام بدونها.
+    station TEXT NOT NULL, ⟫ المحطة الحالية.
+    bin TEXT NOT NULL, ⟫ موقع الرف.
+    quantity INTEGER NOT NULL CHECK (quantity >= 0), ⟫ `CHECK` يمنع المخزون السالب.
+    status TEXT NOT NULL DEFAULT 'Available', ⟫ متاحة أو محجوزة للفحص.
+    hold_reason TEXT, ⟫ سبب الحجز.
+    received_at INTEGER NOT NULL, ⟫ تاريخ الاستلام.
+    expires_at INTEGER ⟫ انتهاء الصلاحية، وقد يكون فارغًا.
+  );
+  CREATE TABLE IF NOT EXISTS issues ( ⟫ يربط كل صرف بالدفعة التي خرج منها.
+    id INTEGER PRIMARY KEY, ⟫ رقم الصرف.
+    request_id INTEGER NOT NULL REFERENCES requests(id), ⟫ الطلب.
+    lot_id INTEGER NOT NULL REFERENCES lots(id), ⟫ الدفعة.
+    quantity INTEGER NOT NULL CHECK (quantity > 0), ⟫ الكمية.
+    at INTEGER NOT NULL ⟫ وقت الصرف.
+  );
+  CREATE TABLE IF NOT EXISTS purchase_orders ( ⟫ أوامر الشراء.
+    id INTEGER PRIMARY KEY, ⟫ رقم الأمر.
+    part_id INTEGER NOT NULL REFERENCES parts(id), ⟫ القطعة.
+    quantity INTEGER NOT NULL CHECK (quantity > 0), ⟫ الكمية المطلوبة.
+    received INTEGER NOT NULL DEFAULT 0, ⟫ المستلم حتى الآن.
+    status TEXT NOT NULL DEFAULT 'Open', ⟫ مفتوح أو مغلق.
+    created_by TEXT NOT NULL, ⟫ من أنشأه.
+    ordered_at INTEGER NOT NULL, ⟫ تاريخ الطلب.
+    expected_at INTEGER NOT NULL, ⟫ الموعد المتوقع.
+    received_at INTEGER ⟫ تاريخ اكتمال الاستلام.
+  );
+  CREATE TABLE IF NOT EXISTS movements ( ⟫ كل زيادة أو نقص في المخزون.
+    id INTEGER PRIMARY KEY, ⟫ رقم الحركة.
+    part_id INTEGER NOT NULL REFERENCES parts(id), ⟫ القطعة.
+    change INTEGER NOT NULL, ⟫ موجب للزيادة وسالب للنقص.
+    reference TEXT NOT NULL, ⟫ أمر العمل أو أمر الشراء.
+    actor TEXT NOT NULL, ⟫ من نفذها.
+    at INTEGER NOT NULL ⟫ متى حدثت.
+#### end
+#### from=  const addPart = db.prepare(`INSERT INTO parts
+#### to=      addEvent.run(requestId, event.action, event.actor, now - event.ageHours * HOUR); ⟫ نحفظ كل حدث.
+#### plus=2
+  const addPart = db.prepare("INSERT INTO parts (number, name, ata, unit, condition, minimum, unit_cost, supplier, lead_days) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"); ⟫ بيانات القطعة الثابتة.
+  const partIds = new Map(); ⟫ يربط رقم القطعة برقمها الداخلي.
+  for (const part of seed.parts) { ⟫ لكل قطعة.
+    const done = addPart.run(part.number, part.name, part.ata, part.unit, part.condition, part.minimum, part.unitCost, part.supplier, part.leadDays); ⟫ نضيفها.
+    partIds.set(part.number, Number(done.lastInsertRowid)); ⟫ نحفظ رقمها.
+  }
+  const addLot = db.prepare("INSERT INTO lots (part_id, lot_number, certificate, station, bin, quantity, received_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"); ⟫ أمر إضافة دفعة.
+  const lotIds = new Map(); ⟫ يربط رقم الدفعة برقمها الداخلي.
+  for (const lot of seed.lots) { ⟫ لكل دفعة.
+    const expires = lot.expiresInDays ? now + lot.expiresInDays * DAY : null; ⟫ بعض القطع بدون انتهاء.
+    const done = addLot.run(partIds.get(lot.part), lot.lotNumber, lot.certificate, lot.station, lot.bin, lot.quantity, now - lot.receivedDaysAgo * DAY, expires); ⟫ نضيفها.
+    lotIds.set(lot.lotNumber, Number(done.lastInsertRowid)); ⟫ نحفظ رقمها.
+  }
+  const addRequest = db.prepare(`INSERT INTO requests (part_id, quantity, priority, status, work_order, aircraft, station, note, requested_by, opened_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`); ⟫ أمر إضافة طلب.
+  const addEvent = db.prepare("INSERT INTO events (request_id, action, actor, at) VALUES (?, ?, ?, ?)"); ⟫ أمر إضافة حدث.
+  const addIssue = db.prepare("INSERT INTO issues (request_id, lot_id, quantity, at) VALUES (?, ?, ?, ?)"); ⟫ أمر ربط الصرف بالدفعة.
+  for (const item of seed.requests) { ⟫ لكل طلب.
+    const done = addRequest.run(partIds.get(item.part), item.quantity, item.priority, item.status, item.workOrder, item.aircraft, item.station, item.note, item.requestedBy, now - item.ageHours * HOUR); ⟫ نحفظ الطلب.
+    const requestId = Number(done.lastInsertRowid); ⟫ رقمه الجديد.
+    for (const event of item.events) { ⟫ سجله.
+      addEvent.run(requestId, event.action, event.actor, now - event.ageHours * HOUR); ⟫ نحفظ كل حدث.
+    }
+    for (const issue of item.issues || []) { ⟫ الدفعات التي صُرفت.
+      addIssue.run(requestId, lotIds.get(issue.lot), issue.quantity, now - issue.ageHours * HOUR); ⟫ نحفظ الربط.
+    }
+  }
+  const addOrder = db.prepare(`INSERT INTO purchase_orders (part_id, quantity, received, status, created_by, ordered_at, expected_at, received_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`); ⟫ أمر إضافة أمر شراء.
+  for (const order of seed.purchaseOrders) { ⟫ لكل أمر شراء.
+    const received = order.receivedDaysAgo === null ? null : now - order.receivedDaysAgo * DAY; ⟫ قد لا يكون مستلمًا.
+    addOrder.run(partIds.get(order.part), order.quantity, order.received, order.status, "Khalid Al-Shehri", now - order.orderedDaysAgo * DAY, now - order.expectedDaysAgo * DAY, received); ⟫ نحفظه.
+  }
+#### end
+#### from=@@ أول API |
+@@ حساب المتاح | الاستعلامات الفرعية | المتاح الحقيقي = الموجود السليم ناقص المحجوز للطلبات المعتمدة.
+const stations = ["RUH", "JED", "DMM"]; ⟫ محطات الشركة في هذا التدريب.
+const usable = "status = 'Available' AND (expires_at IS NULL OR expires_at > ?)"; ⟫ شرط الدفعة الصالحة، ونعيد استخدامه.
+
+function availableAt(partId, station) { ⟫ الكمية الحرة في محطة.
+  const stock = db.prepare(`SELECT COALESCE(SUM(quantity), 0) AS total FROM lots WHERE part_id = ? AND station = ? AND ${usable}`).get(partId, station, Date.now()); ⟫ `COALESCE` يعطي 0 بدل الفراغ.
+  const held = db.prepare("SELECT COALESCE(SUM(quantity), 0) AS total FROM requests WHERE part_id = ? AND station = ? AND status = 'Approved'").get(partId, station); ⟫ الكميات المحجوزة.
+  return stock.total - held.total; ⟫ المتاح فعليًا.
+}
+
+function otherStations(partId, station) { ⟫ وين تتوفر القطعة غير هذه المحطة؟
+  const found = stations.filter((name) => name !== station).map((name) => name + ": " + Math.max(0, availableAt(partId, name))); ⟫ نص لكل محطة.
+  return "Other stations - " + found.join(", "); ⟫ يساعد قرار نقل القطعة.
+}
+
+function partRows() { ⟫ كل القطع مع أرقام مخزونها.
+  const now = Date.now(); ⟫ الوقت الحالي.
+  const rows = db.prepare(`
+    SELECT parts.*,
+      COALESCE((SELECT SUM(quantity) FROM lots WHERE part_id = parts.id AND ${usable}), 0) AS on_hand, ⟫ الموجود السليم.
+      COALESCE((SELECT SUM(quantity) FROM requests WHERE part_id = parts.id AND status = 'Approved'), 0) AS reserved, ⟫ المحجوز.
+      COALESCE((SELECT SUM(quantity - received) FROM purchase_orders WHERE part_id = parts.id AND status = 'Open'), 0) AS on_order, ⟫ قيد الشراء.
+      (SELECT MIN(expires_at) FROM lots WHERE part_id = parts.id AND quantity > 0 AND ${usable}) AS next_expiry, ⟫ أقرب انتهاء.
+      (SELECT COALESCE(SUM(issues.quantity), 0) FROM issues JOIN lots ON lots.id = issues.lot_id WHERE lots.part_id = parts.id AND issues.at > ?) AS used_90 ⟫ الاستهلاك خلال 90 يومًا.
+    FROM parts ORDER BY number
+  `).all(now, now, now - 90 * DAY); ⟫ `?` لكل شرط وقت.
+  return rows.map((row) => ({ ...row, available: row.on_hand - row.reserved })); ⟫ نضيف المتاح.
+}
+
+function reorderList() { ⟫ يحسب ما يجب طلبه من الموردين.
+  return partRows().map((part) => { ⟫ لكل قطعة.
+    const daily = part.used_90 / 90; ⟫ متوسط الاستهلاك اليومي.
+    const point = Math.max(part.minimum, Math.ceil(daily * part.lead_days * 1.5)); ⟫ نقطة إعادة الطلب مع هامش أمان.
+    const position = part.available + part.on_order; ⟫ المتاح وما هو في الطريق.
+    return { id: part.id, number: part.number, name: part.name, supplier: part.supplier, available: part.available, onOrder: part.on_order, point, quantity: point * 2 - position, cost: (point * 2 - position) * part.unit_cost, position }; ⟫ التوصية.
+  }).filter((item) => item.position <= item.point).sort((a, b) => a.available - b.available); ⟫ الأخطر أولًا.
+}
+
+@@ أول API | REST API | مسارات الدخول والخروج وقائمة القطع. | POST /api/login {"username":"tech","password":"demo1234"} ;; GET /api/parts
+#### end
+#### from=  res.json(db.prepare("SELECT * FROM parts ORDER BY number").all());
+  res.json(partRows()); ⟫ نرجع القطع مع أرقام المخزون.
+#### end
+#### from=  const moved = transaction(() => {
+#### to=  res.json({ status: step.next }); ⟫ نرجع الحالة الجديدة.
+  if (step.next === "Approved") { ⟫ الاعتماد يحجز الكمية.
+    const free = availableAt(item.part_id, item.station); ⟫ الكمية الحرة.
+    if (free < item.quantity) { ⟫ لا تكفي في هذه المحطة.
+      return res.status(409).json({ error: "Only " + Math.max(0, free) + " free at " + item.station + ". " + otherStations(item.part_id, item.station) }); ⟫ نوجه لقرار النقل.
+    }
+  }
+  const moved = transaction(() => { ⟫ المخزون والحالة والسجل معًا.
+    if (step.next === "Issued" && !issueFromLots(item, req.user.fullName)) { ⟫ الصرف من الدفعات.
+      return false; ⟫ لا تكفي الدفعات الصالحة.
+    }
+    db.prepare("UPDATE requests SET status = ? WHERE id = ?").run(step.next, item.id); ⟫ نحدث الحالة.
+    record(item.id, step.next, req.user.fullName); ⟫ نسجل من نفذها.
+    return true; ⟫ نجحت العملية.
+  });
+  if (!moved) { ⟫ المعاملة رجعت false.
+    return res.status(409).json({ error: "Not enough valid stock at " + item.station }); ⟫ المخزون غير كافٍ.
+  }
+  res.json({ status: step.next }); ⟫ نرجع الحالة الجديدة.
+#### end
+#### from=app.post("/api/requests/:id/advance", requireUser, (req, res) => {
+function issueFromLots(item, actor) { ⟫ يصرف بقاعدة الأقرب انتهاءً (FEFO).
+  const now = Date.now(); ⟫ الوقت الحالي.
+  const lots = db.prepare(`SELECT * FROM lots WHERE part_id = ? AND station = ? AND quantity > 0 AND ${usable}
+    ORDER BY expires_at IS NULL, expires_at, received_at`).all(item.part_id, item.station, now); ⟫ الأقرب انتهاءً أولًا.
+  if (lots.reduce((sum, lot) => sum + lot.quantity, 0) < item.quantity) { ⟫ نتأكد قبل أي تغيير.
+    return false; ⟫ لا نبدأ الصرف.
+  }
+  let left = item.quantity; ⟫ الكمية المتبقية للصرف.
+  for (const lot of lots) { ⟫ نمر على الدفعات بالترتيب.
+    if (left === 0) { ⟫ اكتملت الكمية.
+      break; ⟫ نوقف الحلقة.
+    }
+    const take = Math.min(left, lot.quantity); ⟫ نأخذ الممكن من هذه الدفعة.
+    db.prepare("UPDATE lots SET quantity = quantity - ? WHERE id = ?").run(take, lot.id); ⟫ نخصم من الدفعة.
+    db.prepare("INSERT INTO issues (request_id, lot_id, quantity, at) VALUES (?, ?, ?, ?)").run(item.id, lot.id, take, now); ⟫ نحفظ التتبع.
+    moveStock(item.part_id, -take, item.work_order + " / " + lot.lot_number, actor); ⟫ حركة مخزون.
+    left = left - take; ⟫ نحدث المتبقي.
+  }
+  return true; ⟫ تم الصرف.
+}
+
+function moveStock(partId, change, reference, actor) { ⟫ يسجل حركة مخزون.
+  db.prepare("INSERT INTO movements (part_id, change, reference, actor, at) VALUES (?, ?, ?, ?, ?)").run(partId, change, reference, actor, Date.now()); ⟫ موجب أو سالب.
+}
+
+app.post("/api/requests/:id/advance", requireUser, (req, res) => { ⟫ `:id` جزء متغير في الرابط.
+#### end
+#### from=@@ استلام المخزون |
+#### to=  res.json(query.all(positiveInteger(req.params.id) ?? 0)); ⟫ نرجعها.
+#### plus=1
+@@ أوامر الشراء | المشتريات | المشرف يطلب، وأمين المستودع يستلم على دفعات، ولا استلام بدون شهادة. | GET /api/reorder ;; POST /api/login {"username":"super","password":"demo1234"} ;; POST /api/purchase-orders {"partId":7,"quantity":10}
+const poNumber = (id) => "PO-" + (88000 + id); ⟫ رقم أمر الشراء الظاهر.
+
+app.get("/api/reorder", requireUser, (req, res) => { ⟫ توصيات الشراء.
+  res.json(reorderList()); ⟫ نرجعها.
+});
+
+app.get("/api/purchase-orders", requireUser, (req, res) => { ⟫ قائمة أوامر الشراء.
+  const rows = db.prepare(`SELECT purchase_orders.*, parts.number, parts.name, parts.supplier
+    FROM purchase_orders JOIN parts ON parts.id = part_id ORDER BY status = 'Closed', expected_at`).all(); ⟫ المفتوحة أولًا.
+  res.json(rows.map((row) => ({ ...row, po: poNumber(row.id), late: row.status === "Open" && row.expected_at < Date.now() }))); ⟫ نضيف الرقم والتأخير.
+});
+
+app.post("/api/purchase-orders", requireUser, requireRole("supervisor"), (req, res) => { ⟫ إنشاء أمر شراء.
+  const partId = positiveInteger(req.body?.partId); ⟫ القطعة.
+  const quantity = positiveInteger(req.body?.quantity); ⟫ الكمية.
+  const part = partId && db.prepare("SELECT * FROM parts WHERE id = ?").get(partId); ⟫ نجلبها.
+  if (!part || !quantity) { ⟫ فحص القيم.
+    return res.status(400).json({ error: "Check the part and quantity" }); ⟫ 400.
+  }
+  const now = Date.now(); ⟫ الوقت الحالي.
+  const insert = db.prepare("INSERT INTO purchase_orders (part_id, quantity, created_by, ordered_at, expected_at) VALUES (?, ?, ?, ?, ?)"); ⟫ أمر الإضافة.
+  const result = insert.run(partId, quantity, req.user.fullName, now, now + part.lead_days * DAY); ⟫ الموعد من مدة التوريد.
+  res.status(201).json({ po: poNumber(Number(result.lastInsertRowid)) }); ⟫ 201.
+});
+
+app.post("/api/purchase-orders/:id/receive", requireUser, requireRole("storekeeper"), (req, res) => { ⟫ استلام دفعة.
+  const order = db.prepare("SELECT * FROM purchase_orders WHERE id = ?").get(positiveInteger(req.params.id) ?? 0); ⟫ نجلب الأمر.
+  const quantity = positiveInteger(req.body?.quantity); ⟫ الكمية.
+  const lotNumber = text(req.body?.lotNumber, 30); ⟫ رقم الدفعة.
+  const certificate = text(req.body?.certificate, 60); ⟫ رقم الشهادة.
+  const bin = text(req.body?.bin, 20); ⟫ الرف.
+  const station = req.body?.station; ⟫ المحطة.
+  const days = req.body?.expiresInDays ? positiveInteger(req.body.expiresInDays) : null; ⟫ الصلاحية اختيارية.
+  if (!order || order.status !== "Open") { ⟫ الأمر يجب أن يكون مفتوحًا.
+    return res.status(409).json({ error: "This purchase order is not open" }); ⟫ 409.
+  }
+  if (!quantity || !lotNumber || !certificate || !bin || !stations.includes(station)) { ⟫ كل الحقول إلزامية.
+    return res.status(400).json({ error: "Quantity, lot, certificate, station and bin are required" }); ⟫ لا استلام بدون شهادة.
+  }
+  if (req.body?.expiresInDays && !days) { ⟫ قيمة صلاحية خاطئة.
+    return res.status(400).json({ error: "Check the shelf life days" }); ⟫ 400.
+  }
+  const remaining = order.quantity - order.received; ⟫ المتبقي من الأمر.
+  if (quantity > remaining) { ⟫ لا نستلم أكثر من المطلوب.
+    return res.status(409).json({ error: "Only " + remaining + " remaining on this order" }); ⟫ 409.
+  }
+  const now = Date.now(); ⟫ الوقت الحالي.
+  transaction(() => { ⟫ الدفعة والأمر والحركة معًا.
+    db.prepare("INSERT INTO lots (part_id, lot_number, certificate, station, bin, quantity, received_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(order.part_id, lotNumber, certificate, station, bin, quantity, now, days ? now + days * DAY : null); ⟫ دفعة جديدة.
+    const done = quantity === remaining; ⟫ هل اكتمل الأمر؟
+    db.prepare("UPDATE purchase_orders SET received = received + ?, status = ?, received_at = ? WHERE id = ?").run(quantity, done ? "Closed" : "Open", done ? now : null, order.id); ⟫ نحدث الأمر.
+    moveStock(order.part_id, quantity, poNumber(order.id) + " / " + lotNumber, req.user.fullName); ⟫ حركة موجبة.
+  });
+  res.json({ received: quantity, closed: quantity === remaining }); ⟫ الرد.
+});
+
+app.get("/api/parts/:id/movements", requireUser, (req, res) => { ⟫ سجل حركات قطعة.
+  const query = db.prepare("SELECT change, reference, actor, at FROM movements WHERE part_id = ? ORDER BY id DESC"); ⟫ الأحدث أولًا.
+  res.json(query.all(positiveInteger(req.params.id) ?? 0)); ⟫ نرجعها.
+});
+
+@@ الدفعات والتتبع | التتبع والسحب | النقل بين المحطات، وحجز دفعة معيبة، ومعرفة أي طائرة ركبتها. | GET /api/lots ;; GET /api/lots?q=hydraulic ;; GET /api/trace/L26-3107 ;; POST /api/login {"username":"store","password":"demo1234"} ;; POST /api/lots/1/hold {"reason":"Supplier bulletin under review"}
+function findLot(id) { ⟫ يجلب دفعة برقمها.
+  return db.prepare("SELECT * FROM lots WHERE id = ?").get(positiveInteger(id) ?? 0); ⟫ أو لا شيء.
+}
+
+app.get("/api/lots", requireUser, (req, res) => { ⟫ قائمة الدفعات.
+  const term = "%" + String(req.query.q || "") + "%"; ⟫ نص البحث.
+  const rows = db.prepare(`SELECT lots.*, parts.number, parts.name FROM lots JOIN parts ON parts.id = part_id
+    WHERE quantity > 0 AND (parts.number LIKE ? OR parts.name LIKE ? OR lot_number LIKE ?)
+    ORDER BY expires_at IS NULL, expires_at LIMIT 200`).all(term, term, term); ⟫ الأقرب انتهاءً أولًا، و200 كحد أقصى.
+  res.json(rows.map((lot) => ({ ...lot, expired: lot.expires_at !== null && lot.expires_at <= Date.now() }))); ⟫ نضيف حالة الانتهاء.
+});
+
+app.post("/api/lots/:id/hold", requireUser, requireRole("storekeeper"), (req, res) => { ⟫ حجز دفعة للفحص.
+  const lot = findLot(req.params.id); ⟫ نجلبها.
+  const reason = text(req.body?.reason, 200); ⟫ السبب.
+  if (!lot || !reason) { ⟫ فحص القيم.
+    return res.status(400).json({ error: "Check the lot and reason" }); ⟫ 400.
+  }
+  db.prepare("UPDATE lots SET status = 'Quarantine', hold_reason = ? WHERE id = ?").run(reason, lot.id); ⟫ تخرج من المتاح فورًا.
+  res.json({ status: "Quarantine" }); ⟫ الرد.
+});
+
+app.post("/api/lots/:id/release", requireUser, requireRole("supervisor"), (req, res) => { ⟫ فك الحجز للمشرف.
+  const lot = findLot(req.params.id); ⟫ نجلبها.
+  if (!lot) { ⟫ إذا غير موجودة.
+    return res.status(404).json({ error: "Lot not found" }); ⟫ 404.
+  }
+  db.prepare("UPDATE lots SET status = 'Available', hold_reason = NULL WHERE id = ?").run(lot.id); ⟫ تعود متاحة.
+  res.json({ status: "Available" }); ⟫ الرد.
+});
+
+app.post("/api/lots/:id/transfer", requireUser, requireRole("storekeeper"), (req, res) => { ⟫ نقل بين المحطات.
+  const lot = findLot(req.params.id); ⟫ الدفعة.
+  const quantity = positiveInteger(req.body?.quantity); ⟫ الكمية.
+  const station = req.body?.station; ⟫ المحطة الوجهة.
+  const bin = text(req.body?.bin, 20) || "INBOUND"; ⟫ الرف أو منطقة الوصول.
+  if (!lot || !quantity || !stations.includes(station) || station === lot.station) { ⟫ فحص القيم.
+    return res.status(400).json({ error: "Check the lot, quantity and destination" }); ⟫ 400.
+  }
+  if (lot.status !== "Available" || (lot.expires_at !== null && lot.expires_at <= Date.now())) { ⟫ لا ننقل دفعة غير صالحة.
+    return res.status(409).json({ error: "Only valid, available lots can be transferred" }); ⟫ 409.
+  }
+  if (quantity > lot.quantity || quantity > availableAt(lot.part_id, lot.station)) { ⟫ لا ننقل كمية محجوزة.
+    return res.status(409).json({ error: "That quantity is not free to move" }); ⟫ 409.
+  }
+  const reference = "TRANSFER " + lot.station + " to " + station + " / " + lot.lot_number; ⟫ مرجع الحركة.
+  transaction(() => { ⟫ الخصم والإضافة معًا.
+    db.prepare("UPDATE lots SET quantity = quantity - ? WHERE id = ?").run(quantity, lot.id); ⟫ نخصم من المصدر.
+    db.prepare("INSERT INTO lots (part_id, lot_number, certificate, station, bin, quantity, received_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(lot.part_id, lot.lot_number, lot.certificate, station, bin, quantity, lot.received_at, lot.expires_at); ⟫ نفس الرقم والشهادة والصلاحية.
+    moveStock(lot.part_id, -quantity, reference, req.user.fullName); ⟫ خروج.
+    moveStock(lot.part_id, quantity, reference, req.user.fullName); ⟫ دخول.
+  });
+  res.json({ moved: quantity, station }); ⟫ الرد.
+});
+
+app.post("/api/lots/:id/count", requireUser, requireRole("storekeeper"), (req, res) => { ⟫ جرد دفعة.
+  const lot = findLot(req.params.id); ⟫ الدفعة.
+  const counted = Number(req.body?.counted); ⟫ العدد الفعلي.
+  if (!lot || !Number.isInteger(counted) || counted < 0) { ⟫ فحص القيم.
+    return res.status(400).json({ error: "Check the counted quantity" }); ⟫ 400.
+  }
+  const difference = counted - lot.quantity; ⟫ الفرق.
+  transaction(() => { ⟫ الكمية والحركة معًا.
+    db.prepare("UPDATE lots SET quantity = ? WHERE id = ?").run(counted, lot.id); ⟫ نضبط الكمية.
+    if (difference !== 0) { ⟫ إذا فيه فرق.
+      moveStock(lot.part_id, difference, "CYCLE COUNT / " + lot.lot_number, req.user.fullName); ⟫ نوثقه.
+    }
+  });
+  res.json({ counted, difference }); ⟫ الرد.
+});
+
+app.get("/api/trace/:lot", requireUser, (req, res) => { ⟫ أين ذهبت هذه الدفعة؟
+  const rows = db.prepare(`SELECT lots.lot_number, parts.number, requests.work_order, requests.aircraft, requests.station, issues.quantity, issues.at
+    FROM issues JOIN lots ON lots.id = issues.lot_id JOIN parts ON parts.id = lots.part_id JOIN requests ON requests.id = issues.request_id
+    WHERE lots.lot_number = ? ORDER BY issues.at DESC`).all(req.params.lot); ⟫ كل طائرة ركبتها.
+  res.json(rows); ⟫ أساس عملية السحب.
+});
+#### end
+#### from=app.get("/api/stats", requireUser, (req, res) => {
+#### to=    stockValue: stock.stockValue ⟫ القيمة بالريال.
+#### plus=2
+app.get("/api/stats", requireUser, (req, res) => { ⟫ مؤشرات لوحة التحكم.
+  const rows = db.prepare("SELECT * FROM requests").all().map(present); ⟫ كل الطلبات.
+  const open = rows.filter((row) => row.status === "Submitted" || row.status === "Approved"); ⟫ المفتوحة.
+  const parts = partRows(); ⟫ القطع وأرقامها.
+  const expiring = db.prepare(`SELECT COUNT(*) AS total FROM lots WHERE quantity > 0 AND status = 'Available' AND expires_at IS NOT NULL AND expires_at < ?`).get(Date.now() + 90 * DAY); ⟫ دفعات تنتهي خلال 90 يومًا.
+  res.json({ ⟫ نرجع المؤشرات.
+    open: open.length, ⟫ الطلبات المفتوحة.
+    overdue: rows.filter((row) => row.overdue).length, ⟫ المتأخرة.
+    aog: open.filter((row) => row.priority === "AOG").length, ⟫ طائرات متوقفة.
+    issued: rows.filter((row) => row.status === "Issued").length, ⟫ المصروفة.
+    lowStock: parts.filter((part) => part.available <= part.minimum).length, ⟫ تحت الحد.
+    expiring: expiring.total, ⟫ قاربت الانتهاء.
+    reorder: reorderList().length, ⟫ تحتاج شراء.
+    stockValue: parts.reduce((sum, part) => sum + part.on_hand * part.unit_cost, 0) ⟫ القيمة بالريال.
+  });
+});
+
+app.get("/api/reports", requireUser, (req, res) => { ⟫ تقارير الإدارة لآخر 90 يومًا.
+  const since = Date.now() - 90 * DAY; ⟫ بداية الفترة.
+  const closed = db.prepare(`SELECT requests.priority, requests.opened_at, events.at AS issued_at FROM requests
+    JOIN events ON events.request_id = requests.id AND events.action = 'Issued' WHERE requests.opened_at > ?`).all(since); ⟫ الطلبات المصروفة.
+  const sla = Object.keys(limits).map((priority) => { ⟫ لكل أولوية.
+    const group = closed.filter((row) => row.priority === priority); ⟫ طلباتها.
+    const hours = group.map((row) => (row.issued_at - row.opened_at) / HOUR); ⟫ زمن كل طلب.
+    const within = hours.filter((value) => value <= limits[priority]).length; ⟫ داخل المهلة.
+    const total = group.length; ⟫ العدد.
+    return { priority, total, withinSla: total ? Math.round(within / total * 100) : null, averageHours: total ? Math.round(hours.reduce((a, b) => a + b, 0) / total * 10) / 10 : null }; ⟫ النتيجة.
+  });
+  const stationLoad = db.prepare(`SELECT station, COUNT(*) AS open FROM requests WHERE status IN ('Submitted', 'Approved') GROUP BY station ORDER BY open DESC`).all(); ⟫ الضغط على كل محطة.
+  const suppliers = db.prepare(`SELECT supplier, COUNT(*) AS orders, SUM(purchase_orders.received_at <= expected_at) AS onTime
+    FROM purchase_orders JOIN parts ON parts.id = part_id WHERE status = 'Closed' GROUP BY supplier ORDER BY supplier`).all(); ⟫ التزام الموردين.
+  const topParts = db.prepare(`SELECT parts.number, parts.name, SUM(issues.quantity) AS used, SUM(issues.quantity * unit_cost) AS value
+    FROM issues JOIN lots ON lots.id = issues.lot_id JOIN parts ON parts.id = lots.part_id WHERE issues.at > ?
+    GROUP BY parts.id ORDER BY value DESC LIMIT 8`).all(since); ⟫ أعلى القطع تكلفة.
+  res.json({ sla, stationLoad, suppliers: suppliers.map((row) => ({ ...row, onTimeRate: Math.round(row.onTime / row.orders * 100) })), topParts }); ⟫ كل التقارير.
+});
+#### end
+#### from=      <div><span>Stock value SAR</span><b id="stockValue">0</b></div>
+      <div><span>To reorder</span><b id="reorder">0</b></div>
+      <div><span>Stock value SAR</span><b id="stockValue">0</b></div>
+#### end
+#### from=    <h2>New request</h2>
+    <nav class="tabs" id="tabs" aria-label="Sections"> ⟫ أقسام النظام.
+      <button type="button" data-view="viewRequests" class="on">Requests</button>
+      <button type="button" data-view="viewInventory">Inventory</button>
+      <button type="button" data-view="viewLots">Lots and trace</button>
+      <button type="button" data-view="viewPurchasing">Purchasing</button>
+      <button type="button" data-view="viewReports">Reports</button>
+    </nav>
+
+    <section id="viewRequests" class="view"> ⟫ قسم الطلبات.
+    <h2>New request</h2>
+#### end
+#### from=    <h2>Inventory</h2>
+#### to=    </div>
+    </section>
+
+    <section id="viewInventory" class="view" hidden> ⟫ قسم المخزون.
+      <h2>Inventory</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Part number</th><th>Description</th><th>ATA</th><th>Condition</th><th>On hand</th><th>Reserved</th><th>Available</th><th>On order</th><th>Min</th><th>Unit SAR</th><th>Next expiry</th><th>Supplier</th></tr></thead>
+          <tbody id="parts"></tbody> ⟫ جدول المخزون.
+        </table>
+      </div>
+    </section>
+
+@@ الدفعات والمشتريات والتقارير | الواجهات المركبة | ثلاثة أقسام تخدم المستودع والمشتريات والإدارة.
+    <section id="viewLots" class="view" hidden> ⟫ قسم الدفعات.
+      <h2>Lots</h2>
+      <div class="add">
+        <input id="lotSearch" placeholder="Search part or lot number" autocomplete="off"> ⟫ بحث.
+        <input id="traceLot" placeholder="Trace a lot number" autocomplete="off"> ⟫ رقم دفعة للتتبع.
+        <button id="traceGo" type="button">Trace</button>
+      </div>
+      <div id="traceBox" class="card" hidden> ⟫ نتيجة التتبع.
+        <h2 id="traceTitle"></h2>
+        <ol id="traceList"></ol>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Lot</th><th>Part</th><th>Station</th><th>Bin</th><th>Qty</th><th>Certificate</th><th>Expiry</th><th>Status</th><th></th></tr></thead>
+          <tbody id="lots"></tbody> ⟫ الدفعات.
+        </table>
+      </div>
+    </section>
+
+    <section id="viewPurchasing" class="view" hidden> ⟫ قسم المشتريات.
+      <h2>Reorder recommendations</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Part</th><th>Description</th><th>Supplier</th><th>Available</th><th>On order</th><th>Reorder point</th><th>Suggested</th><th>Cost SAR</th><th></th></tr></thead>
+          <tbody id="reorderRows"></tbody> ⟫ التوصيات.
+        </table>
+      </div>
+      <form id="receiveForm" class="add" hidden> ⟫ نموذج الاستلام.
+        <strong id="receiveTitle"></strong>
+        <input id="rxQuantity" type="number" min="1" placeholder="Quantity"> ⟫ الكمية.
+        <input id="rxLot" placeholder="Lot number" autocomplete="off"> ⟫ رقم الدفعة.
+        <input id="rxCertificate" placeholder="Certificate number" autocomplete="off"> ⟫ رقم الشهادة.
+        <select id="rxStation" aria-label="Station"><option>RUH</option><option>JED</option><option>DMM</option></select> ⟫ المحطة.
+        <input id="rxBin" placeholder="Bin" autocomplete="off"> ⟫ الرف.
+        <input id="rxDays" type="number" min="1" placeholder="Shelf life days (optional)"> ⟫ الصلاحية.
+        <button type="submit">Confirm receipt</button>
+      </form>
+      <h2>Purchase orders</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>PO</th><th>Part</th><th>Supplier</th><th>Ordered</th><th>Received</th><th>Expected</th><th>Status</th><th></th></tr></thead>
+          <tbody id="orders"></tbody> ⟫ أوامر الشراء.
+        </table>
+      </div>
+    </section>
+
+    <section id="viewReports" class="view" hidden> ⟫ قسم التقارير.
+      <h2>SLA, last 90 days</h2>
+      <div class="scroll"><table><thead><tr><th>Priority</th><th>Issued</th><th>Within SLA</th><th>Average hours</th></tr></thead><tbody id="slaRows"></tbody></table></div>
+      <h2>Open work by station</h2>
+      <div class="scroll"><table><thead><tr><th>Station</th><th>Open requests</th></tr></thead><tbody id="stationRows"></tbody></table></div>
+      <h2>Supplier on-time delivery</h2>
+      <div class="scroll"><table><thead><tr><th>Supplier</th><th>Closed orders</th><th>On time</th></tr></thead><tbody id="supplierRows"></tbody></table></div>
+      <h2>Top parts by consumption value</h2>
+      <div class="scroll"><table><thead><tr><th>Part</th><th>Description</th><th>Used</th><th>Value SAR</th></tr></thead><tbody id="topRows"></tbody></table></div>
+    </section>
+#### end
+#### from=#history {
+#### to=  max-width: 640px;
+#### plus=1
+#history,
+#traceBox {
+  margin-top: 14px;
+  max-width: 720px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 22px;
+}
+
+.tabs button {
+  background: var(--panel);
+  color: #fff;
+  border-color: var(--line);
+}
+
+.tabs button.on {
+  background: #fff;
+  color: #2a77ae;
+  border-color: #fff;
+}
+
+.hold {
+  color: var(--red);
+  font-weight: 600;
+}
+#### end
+#### from=function drawParts(parts) {
+#### to=    $("part").append(new Option(part.number + " - " + part.name, part.id));
+#### plus=2
+function drawParts(parts) { ⟫ يرسم المخزون.
+  $("parts").textContent = "";
+  $("part").textContent = "";
+  parts.forEach((part) => { ⟫ لكل قطعة.
+    const row = document.createElement("tr");
+    if (part.available <= part.minimum) { ⟫ تحت حد إعادة الطلب.
+      row.className = "low";
+    }
+    [part.number, part.name, part.ata, part.condition, part.on_hand + " " + part.unit, part.reserved, part.available, part.on_order, part.minimum, part.unit_cost.toLocaleString()].forEach((value) => cell(row, value)); ⟫ خلايا الصف.
+    const expiry = cell(row, part.next_expiry ? formatDate(part.next_expiry).slice(0, 10) : "-"); ⟫ أقرب انتهاء.
+    if (part.next_expiry && part.next_expiry < Date.now() + 90 * DAY) { ⟫ خلال 90 يومًا.
+      expiry.className = "expiring";
+    }
+    cell(row, part.supplier);
+    $("parts").append(row);
+    $("part").append(new Option(part.number + " - " + part.name + " (" + part.available + " free)", part.id)); ⟫ خيار يعرض المتاح.
+  });
+}
+
+function drawLots(lots) { ⟫ يرسم الدفعات.
+  $("lots").textContent = "";
+  lots.forEach((lot) => { ⟫ لكل دفعة.
+    const row = document.createElement("tr");
+    [lot.lot_number, lot.number, lot.station, lot.bin, lot.quantity, lot.certificate].forEach((value) => cell(row, value)); ⟫ الخلايا.
+    const expiry = cell(row, lot.expires_at ? formatDate(lot.expires_at).slice(0, 10) : "-"); ⟫ الصلاحية.
+    if (lot.expires_at && lot.expires_at < Date.now() + 90 * DAY) {
+      expiry.className = "expiring";
+    }
+    const state = cell(row, lot.expired ? "Expired" : lot.status); ⟫ الحالة.
+    if (lot.expired || lot.status === "Quarantine") {
+      state.className = "hold";
+      state.title = lot.hold_reason || "Shelf life expired"; ⟫ السبب عند المرور.
+    }
+    const action = cell(row, "");
+    if (session.role === "storekeeper" && lot.status === "Available") { ⟫ أدوات أمين المستودع.
+      addButton(action, "Transfer", () => transferLot(lot));
+      addButton(action, "Hold", () => holdLot(lot));
+      addButton(action, "Count", () => countLot(lot));
+    }
+    if (session.role === "supervisor" && lot.status === "Quarantine") { ⟫ المشرف يفك الحجز.
+      addButton(action, "Release", () => run(() => api("/api/lots/" + lot.id + "/release", { method: "POST" })));
+    }
+    $("lots").append(row);
+  });
+}
+
+function drawPurchasing(reorder, orders) { ⟫ يرسم المشتريات.
+  $("reorderRows").textContent = "";
+  reorder.forEach((item) => { ⟫ لكل توصية.
+    const row = document.createElement("tr");
+    [item.number, item.name, item.supplier, item.available, item.onOrder, item.point, item.quantity, item.cost.toLocaleString()].forEach((value) => cell(row, value));
+    const action = cell(row, "");
+    if (session.role === "supervisor") { ⟫ الشراء للمشرف.
+      addButton(action, "Create PO", () => run(() => api("/api/purchase-orders", { method: "POST", body: { partId: item.id, quantity: item.quantity } })));
+    }
+    $("reorderRows").append(row);
+  });
+  $("orders").textContent = "";
+  orders.forEach((order) => { ⟫ لكل أمر شراء.
+    const row = document.createElement("tr");
+    if (order.late) { ⟫ تأخر عن موعده.
+      row.className = "late";
+    }
+    [order.po, order.number, order.supplier, order.quantity, order.received, formatDate(order.expected_at).slice(0, 10), order.status].forEach((value) => cell(row, value));
+    const action = cell(row, "");
+    if (session.role === "storekeeper" && order.status === "Open") { ⟫ الاستلام لأمين المستودع.
+      addButton(action, "Receive", () => openReceive(order));
+    }
+    $("orders").append(row);
+  });
+}
+
+function fillTable(id, rows) { ⟫ يملأ أي جدول تقارير.
+  $(id).textContent = "";
+  rows.forEach((values) => { ⟫ لكل صف.
+    const row = document.createElement("tr");
+    values.forEach((value) => cell(row, value));
+    $(id).append(row);
+  });
+}
+
+function drawReports(report) { ⟫ يرسم التقارير.
+  fillTable("slaRows", report.sla.map((row) => [row.priority, row.total, row.withinSla === null ? "-" : row.withinSla + "%", row.averageHours ?? "-"])); ⟫ الالتزام بالمهل.
+  fillTable("stationRows", report.stationLoad.map((row) => [row.station, row.open])); ⟫ الضغط لكل محطة.
+  fillTable("supplierRows", report.suppliers.map((row) => [row.supplier, row.orders, row.onTimeRate + "%"])); ⟫ الموردون.
+  fillTable("topRows", report.topParts.map((row) => [row.number, row.name, row.used, row.value.toLocaleString()])); ⟫ أعلى القطع.
+}
+#### end
+#### from=async function refresh() {
+#### to=  drawRequests(requests);
+#### plus=1
+async function refresh() { ⟫ يحدث الشاشة كلها.
+  const lotQuery = "/api/lots?q=" + encodeURIComponent($("lotSearch").value.trim()); ⟫ نص بحث آمن للرابط.
+  const [stats, parts, requests, lots, reorder, orders, report] = await Promise.all([ ⟫ سبعة طلبات في وقت واحد.
+    api("/api/stats"),
+    api("/api/parts"),
+    api(requestQuery()),
+    api(lotQuery),
+    api("/api/reorder"),
+    api("/api/purchase-orders"),
+    api("/api/reports")
+  ]);
+  Object.keys(stats).forEach((key) => { ⟫ لكل مؤشر.
+    $(key).textContent = stats[key].toLocaleString(); ⟫ نحدث رقمه.
+  });
+  const chosen = $("part").value; ⟫ نحفظ اختيار المستخدم.
+  drawParts(parts);
+  $("part").value = chosen || $("part").value; ⟫ ونرجعه بعد الرسم.
+  drawRequests(requests);
+  drawLots(lots);
+  drawPurchasing(reorder, orders);
+  drawReports(report);
+}
+#### end
+#### from=function receive(part) {
+#### to=    run(() => api("/api/parts/"
+#### plus=2
+function transferLot(lot) { ⟫ ينقل كمية لمحطة أخرى.
+  const station = prompt("Move " + lot.lot_number + " to which station? RUH, JED or DMM"); ⟫ المحطة.
+  const quantity = station && prompt("Quantity to move, up to " + lot.quantity); ⟫ الكمية.
+  if (quantity) {
+    run(() => api("/api/lots/" + lot.id + "/transfer", { method: "POST", body: { station: station.trim().toUpperCase(), quantity } })); ⟫ نرسل الطلب.
+  }
+}
+
+function holdLot(lot) { ⟫ يحجز دفعة للفحص.
+  const reason = prompt("Reason for holding " + lot.lot_number); ⟫ السبب.
+  if (reason) {
+    run(() => api("/api/lots/" + lot.id + "/hold", { method: "POST", body: { reason } }));
+  }
+}
+
+function countLot(lot) { ⟫ يسجل نتيجة الجرد.
+  const counted = prompt("Counted quantity for " + lot.lot_number + " (system shows " + lot.quantity + ")"); ⟫ العدد.
+  if (counted !== null && counted.trim() !== "") {
+    run(() => api("/api/lots/" + lot.id + "/count", { method: "POST", body: { counted } }));
+  }
+}
+
+let receiving = null; ⟫ أمر الشراء الجاري استلامه.
+
+function openReceive(order) { ⟫ يفتح نموذج الاستلام.
+  receiving = order; ⟫ نحفظ الأمر.
+  $("receiveTitle").textContent = "Receive " + order.po + " - " + order.number + ", remaining " + (order.quantity - order.received); ⟫ العنوان.
+  $("rxQuantity").value = order.quantity - order.received; ⟫ نقترح المتبقي.
+  $("receiveForm").hidden = false; ⟫ نظهره.
+}
+
+async function traceLot() { ⟫ يتتبع دفعة.
+  const lot = $("traceLot").value.trim(); ⟫ رقمها.
+  if (!lot) {
+    return;
+  }
+  const rows = await api("/api/trace/" + encodeURIComponent(lot)); ⟫ نجلب النتائج.
+  $("traceTitle").textContent = lot + ": " + rows.length + " issue records"; ⟫ العنوان.
+  $("traceList").textContent = "";
+  rows.forEach((row) => { ⟫ لكل عملية صرف.
+    const line = document.createElement("li");
+    line.textContent = formatDate(row.at) + " - " + row.work_order + " - " + row.aircraft + " - " + row.station + " - qty " + row.quantity; ⟫ النص.
+    $("traceList").append(line);
+  });
+  $("traceBox").hidden = false; ⟫ نظهر النتيجة.
+}
+#### end
+#### from=["search", "filterStatus", "filterPriority"].forEach((id) => {
+["search", "filterStatus", "filterPriority", "lotSearch"].forEach((id) => { ⟫ لكل فلتر.
+#### end
+#### from=$("logout").addEventListener("click", async () => {
+$("tabs").addEventListener("click", (event) => { ⟫ الضغط على قسم.
+  const view = event.target.dataset.view; ⟫ اسم القسم.
+  if (!view) { ⟫ الضغط خارج الأزرار.
+    return;
+  }
+  document.querySelectorAll(".view").forEach((section) => { ⟫ لكل قسم.
+    section.hidden = section.id !== view; ⟫ نظهر المختار فقط.
+  });
+  document.querySelectorAll("#tabs button").forEach((button) => { ⟫ لكل زر.
+    button.classList.toggle("on", button === event.target); ⟫ نميز الزر الحالي.
+  });
+});
+
+$("traceGo").addEventListener("click", () => traceLot().catch((error) => { ⟫ زر التتبع.
+  $("notice").textContent = error.message; ⟫ نعرض الخطأ.
+}));
+
+$("receiveForm").addEventListener("submit", (event) => { ⟫ تأكيد الاستلام.
+  event.preventDefault();
+  run(async () => { ⟫ نرسل الاستلام.
+    await api("/api/purchase-orders/" + receiving.id + "/receive", {
+      method: "POST",
+      body: { quantity: $("rxQuantity").value, lotNumber: $("rxLot").value, certificate: $("rxCertificate").value, station: $("rxStation").value, bin: $("rxBin").value, expiresInDays: $("rxDays").value }
+    });
+    $("receiveForm").reset(); ⟫ نفرغ النموذج.
+    $("receiveForm").hidden = true; ⟫ نخفيه.
+  });
+});
+
+$("logout").addEventListener("click", async () => { ⟫ تسجيل الخروج.
+#### end
+#### from=  res.status(500).json({ error: "Something went wrong" });
+  const code = error.status >= 400 && error.status < 500 ? error.status : 500; ⟫ أخطاء الطلب الخاطئ تبقى 400.
+  res.status(code).json({ error: code === 500 ? "Something went wrong" : "Invalid request" }); ⟫ ولا نكشف التفاصيل للمستخدم.
+#### end

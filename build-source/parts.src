@@ -1,0 +1,580 @@
+@file package.json
+@@ إعداد مشروع Node | npm و package.json | هذا الملف بطاقة تعريف المشروع ومكتباته.
+{ ⟫ بداية ملف JSON.
+  "name": "parts-desk", ⟫ اسم المشروع.
+  "version": "1.0.0", ⟫ رقم الإصدار.
+  "main": "server.js", ⟫ الملف الرئيسي.
+  "scripts": { "start": "node server.js" }, ⟫ يخلي `npm start` يشغل الخادم.
+  "dependencies": { "express": "^5.1.0" } ⟫ Express مكتبة لبناء الـ API.
+}
+@file db.js
+@@ قاعدة البيانات | SQL و SQLite | أربعة جداول: المستخدمون، القطع، الطلبات، وسجل الأحداث.
+const { DatabaseSync } = require("node:sqlite"); ⟫ قاعدة بيانات مدمجة في Node.
+const crypto = require("node:crypto"); ⟫ أدوات التشفير.
+
+const db = new DatabaseSync("parts-desk.db"); ⟫ يفتح ملف قاعدة البيانات أو ينشئه.
+
+function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) { ⟫ لا نحفظ كلمة المرور كما هي أبدًا.
+  const hash = crypto.scryptSync(password, salt, 64).toString("hex"); ⟫ نحسب بصمة لا يمكن عكسها.
+  return salt + ":" + hash; ⟫ نحفظ الملح مع البصمة.
+}
+
+db.exec(` ⟫ تنفيذ أوامر SQL داخل نص متعدد الأسطر.
+  CREATE TABLE IF NOT EXISTS users ( ⟫ جدول المستخدمين.
+    id INTEGER PRIMARY KEY, ⟫ رقم فريد يزيد تلقائيًا.
+    username TEXT UNIQUE NOT NULL, ⟫ اسم لا يتكرر ولا يكون فارغًا.
+    password TEXT NOT NULL, ⟫ بصمة كلمة المرور.
+    role TEXT NOT NULL ⟫ الدور: فني أو أمين مستودع.
+  );
+  CREATE TABLE IF NOT EXISTS parts ( ⟫ جدول قطع الغيار.
+    id INTEGER PRIMARY KEY, ⟫ رقم داخلي.
+    number TEXT UNIQUE NOT NULL, ⟫ رقم القطعة.
+    name TEXT NOT NULL, ⟫ اسم القطعة.
+    location TEXT NOT NULL, ⟫ موقعها في المستودع.
+    stock INTEGER NOT NULL CHECK (stock >= 0), ⟫ `CHECK` يمنع المخزون السالب.
+    minimum INTEGER NOT NULL ⟫ حد إعادة الطلب.
+  );
+  CREATE TABLE IF NOT EXISTS requests ( ⟫ جدول طلبات الصرف.
+    id INTEGER PRIMARY KEY, ⟫ رقم الطلب.
+    part_id INTEGER NOT NULL REFERENCES parts(id), ⟫ يربط الطلب بالقطعة.
+    quantity INTEGER NOT NULL CHECK (quantity > 0), ⟫ الكمية أكبر من صفر.
+    priority TEXT NOT NULL, ⟫ AOG أو Urgent أو Routine.
+    status TEXT NOT NULL DEFAULT 'Submitted', ⟫ الحالة تبدأ Submitted.
+    requested_by TEXT NOT NULL, ⟫ من طلبها.
+    opened_at INTEGER NOT NULL ⟫ وقت فتح الطلب.
+  );
+  CREATE TABLE IF NOT EXISTS events ( ⟫ سجل تدقيق لكل تغيير.
+    id INTEGER PRIMARY KEY, ⟫ رقم الحدث.
+    request_id INTEGER NOT NULL, ⟫ الطلب المرتبط.
+    action TEXT NOT NULL, ⟫ ماذا حدث.
+    actor TEXT NOT NULL, ⟫ من نفذه.
+    at INTEGER NOT NULL ⟫ متى حدث.
+  );
+`); ⟫ نهاية أوامر إنشاء الجداول.
+
+@@ بيانات البداية | تجهيز البيانات | حسابات تجريبية وقطع وهمية للتجربة.
+const { total } = db.prepare("SELECT COUNT(*) AS total FROM users").get(); ⟫ نعد المستخدمين.
+if (total === 0) { ⟫ نضيف البيانات مرة واحدة فقط.
+  const addUser = db.prepare("INSERT INTO users (username, password, role) VALUES (?, ?, ?)"); ⟫ `?` تمنع حقن SQL.
+  addUser.run("tech", hashPassword("demo1234"), "technician"); ⟫ حساب تجريبي لفني.
+  addUser.run("store", hashPassword("demo1234"), "storekeeper"); ⟫ حساب تجريبي لأمين مستودع.
+  const addPart = db.prepare("INSERT INTO parts (number, name, location, stock, minimum) VALUES (?, ?, ?, ?, ?)"); ⟫ أمر إضافة قطعة.
+  addPart.run("HYD-4471", "Hydraulic pump seal kit", "A-12", 18, 10); ⟫ قطعة تجريبية.
+  addPart.run("AVN-2093", "Radar connector set", "C-04", 4, 6); ⟫ مخزونها أقل من الحد.
+  addPart.run("ENG-7710", "Fuel filter element", "B-21", 32, 12); ⟫ قطعة تجريبية.
+  addPart.run("GSE-1185", "Ground power cable", "D-02", 7, 3); ⟫ قطعة تجريبية.
+}
+
+module.exports = { db, hashPassword }; ⟫ نتيح هذه الأشياء للملفات الأخرى.
+@file auth.js
+@@ تسجيل الدخول | المصادقة | نتحقق من كلمة المرور ونعطي المستخدم مفتاح جلسة.
+const crypto = require("node:crypto"); ⟫ أدوات التشفير.
+const { db, hashPassword } = require("./db"); ⟫ نستورد من ملفنا.
+
+const sessions = new Map(); ⟫ يربط كل مفتاح جلسة بصاحبه.
+
+function login(username, password) { ⟫ دالة تسجيل الدخول.
+  const user = db.prepare("SELECT * FROM users WHERE username = ?").get(username); ⟫ نبحث عن المستخدم.
+  if (!user) { ⟫ إذا غير موجود.
+    return null; ⟫ نرفض الدخول.
+  }
+  const salt = user.password.split(":")[0]; ⟫ نستخرج الملح.
+  const given = Buffer.from(hashPassword(password, salt)); ⟫ بصمة ما كتبه المستخدم.
+  const stored = Buffer.from(user.password); ⟫ البصمة المحفوظة.
+  if (!crypto.timingSafeEqual(given, stored)) { ⟫ مقارنة آمنة ضد هجمات التوقيت.
+    return null; ⟫ كلمة المرور خطأ.
+  }
+  const token = crypto.randomBytes(32).toString("hex"); ⟫ مفتاح جلسة عشوائي.
+  sessions.set(token, { username: user.username, role: user.role }); ⟫ نحفظ صاحب المفتاح.
+  return { token, username: user.username, role: user.role }; ⟫ نرجع بيانات الجلسة.
+}
+
+@@ الصلاحيات | Middleware والأدوار | طبقات تفحص كل طلب قبل وصوله للمسار.
+function requireUser(req, res, next) { ⟫ Middleware: يفحص الدخول.
+  const header = req.headers.authorization || ""; ⟫ نقرأ ترويسة التفويض.
+  const user = sessions.get(header.replace("Bearer ", "")); ⟫ نبحث عن صاحب المفتاح.
+  if (!user) { ⟫ إذا المفتاح غير صحيح.
+    return res.status(401).json({ error: "Please sign in" }); ⟫ 401 تعني غير مسجل دخول.
+  }
+  req.user = user; ⟫ نرفق المستخدم بالطلب.
+  next(); ⟫ ننتقل للخطوة التالية.
+}
+
+function requireRole(role) { ⟫ دالة ترجع Middleware حسب الدور.
+  return (req, res, next) => { ⟫ الدالة الداخلية.
+    if (req.user.role !== role) { ⟫ هل دوره مناسب؟
+      return res.status(403).json({ error: "Not allowed for your role" }); ⟫ 403 تعني ممنوع.
+    }
+    next(); ⟫ مسموح.
+  };
+}
+
+module.exports = { login, requireUser, requireRole }; ⟫ نتيح الدوال.
+@file server.js
+@@ تشغيل الخادم | Express | أول خادم لك. افتح تبويب API وجرّب الطلب.
+const express = require("express"); ⟫ نستورد Express.
+const { db } = require("./db"); ⟫ قاعدة البيانات.
+const { login, requireUser, requireRole } = require("./auth"); ⟫ دوال الدخول والصلاحيات.
+
+const app = express(); ⟫ ننشئ التطبيق.
+const HOUR = 3600000; ⟫ الساعة بالميلي ثانية.
+const limits = { AOG: 4, Urgent: 24, Routine: 72 }; ⟫ AOG طائرة متوقفة، ومهلتها 4 ساعات.
+const flow = { Submitted: "Approved", Approved: "Issued" }; ⟫ الحالة التالية لكل حالة.
+
+app.use(express.json()); ⟫ يقرأ JSON من الطلبات.
+app.use(express.static("public")); ⟫ يقدم ملفات الواجهة.
+
+@@ أول API | REST API | مسار الدخول ومسار قائمة القطع. | POST /api/login {"username":"tech","password":"demo1234"} ;; GET /api/parts
+app.post("/api/login", (req, res) => { ⟫ مسار POST لتسجيل الدخول.
+  const { username, password } = req.body ?? {}; ⟫ نقرأ البيانات المرسلة.
+  if (typeof username !== "string" || typeof password !== "string") { ⟫ نتحقق من النوع.
+    return res.status(400).json({ error: "Username and password are required" }); ⟫ 400 طلب غير صحيح.
+  }
+  const session = login(username, password); ⟫ نحاول الدخول.
+  if (!session) { ⟫ إذا فشل.
+    return res.status(401).json({ error: "Wrong username or password" }); ⟫ رسالة عامة أكثر أمانًا.
+  }
+  res.json(session); ⟫ نرجع الجلسة.
+});
+
+app.get("/api/parts", requireUser, (req, res) => { ⟫ `requireUser` يحمي المسار.
+  res.json(db.prepare("SELECT * FROM parts ORDER BY number").all()); ⟫ نرجع كل القطع.
+});
+
+@@ قراءة الطلبات | SQL JOIN | نربط الطلب بالقطعة ونحسب التأخير. | GET /api/requests
+function present(row) { ⟫ يجهز الطلب للعرض.
+  const deadline = row.opened_at + limits[row.priority] * HOUR; ⟫ موعد الاستحقاق.
+  const open = row.status !== "Issued"; ⟫ هل ما زال مفتوحًا؟
+  return { ...row, deadline, overdue: open && deadline < Date.now() }; ⟫ `...` ينسخ خصائص الصف.
+}
+
+app.get("/api/requests", requireUser, (req, res) => { ⟫ قائمة الطلبات.
+  const rows = db.prepare(` ⟫ أمر SQL متعدد الأسطر.
+    SELECT requests.*, parts.number, parts.name ⟫ أعمدة الطلب ومعها بيانات القطعة.
+    FROM requests JOIN parts ON parts.id = requests.part_id ⟫ `JOIN` يربط الجدولين.
+    ORDER BY opened_at DESC ⟫ الأحدث أولًا.
+  `).all(); ⟫ ننفذ ونجلب الكل.
+  res.json(rows.map(present)); ⟫ نرجع الطلبات بعد تجهيزها.
+});
+
+@@ إنشاء طلب | التحقق من المدخلات | لا نثق أبدًا ببيانات المستخدم قبل فحصها. | POST /api/requests {"partId":1,"quantity":2,"priority":"AOG"} ;; POST /api/requests {"partId":1,"quantity":0,"priority":"AOG"}
+function record(requestId, action, actor) { ⟫ يكتب حدثًا في سجل التدقيق.
+  const insert = db.prepare("INSERT INTO events (request_id, action, actor, at) VALUES (?, ?, ?, ?)"); ⟫ أمر الإضافة.
+  insert.run(requestId, action, actor, Date.now()); ⟫ ننفذه.
+}
+
+app.post("/api/requests", requireUser, (req, res) => { ⟫ مسار فتح طلب.
+  const partId = Number(req.body?.partId); ⟫ `?.` لا يكسر الكود إذا القيمة ناقصة.
+  const quantity = Number(req.body?.quantity); ⟫ الكمية كرقم.
+  const priority = req.body?.priority; ⟫ الأولوية.
+  if (!Number.isInteger(quantity) || quantity < 1 || !Object.hasOwn(limits, priority)) { ⟫ فحص القيم.
+    return res.status(400).json({ error: "Check the quantity and priority" }); ⟫ نرفض البيانات الخاطئة.
+  }
+  const part = db.prepare("SELECT id FROM parts WHERE id = ?").get(partId); ⟫ هل القطعة موجودة؟
+  if (!part) { ⟫ إذا غير موجودة.
+    return res.status(404).json({ error: "Part not found" }); ⟫ 404 غير موجود.
+  }
+  const insert = db.prepare("INSERT INTO requests (part_id, quantity, priority, requested_by, opened_at) VALUES (?, ?, ?, ?, ?)"); ⟫ أمر الإضافة.
+  const result = insert.run(partId, quantity, priority, req.user.username, Date.now()); ⟫ نحفظ الطلب.
+  const id = Number(result.lastInsertRowid); ⟫ رقم الطلب الجديد.
+  record(id, "Submitted", req.user.username); ⟫ نسجل الحدث.
+  res.status(201).json({ id }); ⟫ 201 تعني تم الإنشاء.
+});
+
+@@ سير العمل | القواعد والمخزون | الاعتماد والصرف لأمين المستودع فقط، والمخزون لا يصير سالبًا. | POST /api/login {"username":"store","password":"demo1234"} ;; POST /api/requests/1/advance
+app.post("/api/requests/:id/advance", requireUser, requireRole("storekeeper"), (req, res) => { ⟫ `:id` جزء متغير في الرابط.
+  const item = db.prepare("SELECT * FROM requests WHERE id = ?").get(Number(req.params.id)); ⟫ نجلب الطلب.
+  if (!item) { ⟫ إذا غير موجود.
+    return res.status(404).json({ error: "Request not found" }); ⟫ 404.
+  }
+  const next = flow[item.status]; ⟫ الحالة التالية.
+  if (!next) { ⟫ لا توجد حالة بعدها.
+    return res.status(409).json({ error: "This request is already closed" }); ⟫ 409 تعارض.
+  }
+  if (next === "Issued") { ⟫ عند الصرف نخصم المخزون.
+    const update = db.prepare("UPDATE parts SET stock = stock - ? WHERE id = ? AND stock >= ?"); ⟫ لا يخصم إلا إذا الكمية كافية.
+    const changed = update.run(item.quantity, item.part_id, item.quantity); ⟫ ننفذ الخصم.
+    if (changed.changes === 0) { ⟫ لم يتغير أي صف.
+      return res.status(409).json({ error: "Not enough stock" }); ⟫ المخزون غير كافٍ.
+    }
+  }
+  db.prepare("UPDATE requests SET status = ? WHERE id = ?").run(next, item.id); ⟫ نحدث الحالة.
+  record(item.id, next, req.user.username); ⟫ نسجل من نفذها.
+  res.json({ status: next }); ⟫ نرجع الحالة الجديدة.
+});
+
+@@ التقارير والتصدير | تجميع البيانات | مؤشرات الإدارة وسجل كل طلب وملف CSV. | GET /api/stats ;; GET /api/requests/1/events
+app.get("/api/stats", requireUser, (req, res) => { ⟫ مؤشرات لوحة التحكم.
+  const rows = db.prepare("SELECT * FROM requests").all().map(present); ⟫ كل الطلبات.
+  const low = db.prepare("SELECT COUNT(*) AS total FROM parts WHERE stock <= minimum").get(); ⟫ القطع تحت الحد.
+  res.json({ ⟫ نرجع المؤشرات.
+    open: rows.filter((row) => row.status !== "Issued").length, ⟫ الطلبات المفتوحة.
+    overdue: rows.filter((row) => row.overdue).length, ⟫ المتأخرة.
+    issued: rows.filter((row) => row.status === "Issued").length, ⟫ المصروفة.
+    lowStock: low.total ⟫ القطع المنخفضة.
+  });
+});
+
+app.get("/api/requests/:id/events", requireUser, (req, res) => { ⟫ سجل طلب واحد.
+  const query = db.prepare("SELECT action, actor, at FROM events WHERE request_id = ? ORDER BY id"); ⟫ أحداثه بالترتيب.
+  res.json(query.all(Number(req.params.id))); ⟫ نرجعها.
+});
+
+app.get("/api/export.csv", requireUser, (req, res) => { ⟫ تصدير CSV.
+  const rows = db.prepare("SELECT id, priority, status, quantity, requested_by FROM requests").all(); ⟫ البيانات.
+  const lines = rows.map((row) => Object.values(row).join(",")); ⟫ كل صف سطر.
+  res.type("text/csv").send("id,priority,status,quantity,requested_by\n" + lines.join("\n")); ⟫ `\n` سطر جديد.
+});
+
+@@ إقفال الخادم | معالجة الأخطاء | آخر سطور الخادم: أي خطأ يرجع رد واضح. | GET /api/stats
+app.use((error, req, res, next) => { ⟫ أربعة مدخلات تعني معالج أخطاء.
+  console.error(error); ⟫ نطبع الخطأ في الطرفية.
+  res.status(500).json({ error: "Something went wrong" }); ⟫ ولا نكشف التفاصيل للمستخدم.
+});
+
+app.listen(4000, "127.0.0.1", () => { ⟫ يستمع على هذا الجهاز فقط.
+  console.log("Parts Desk running on http://localhost:4000"); ⟫ رسالة في الطرفية.
+});
+@file public/index.html
+@@ واجهة الدخول | ربط الواجهة بالخادم | شاشة الدخول وهيكل النظام.
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"> ⟫ يناسب الجوال.
+  <title>3Lines Parts Desk</title> ⟫ عنوان التبويب.
+  <link rel="stylesheet" href="style.css"> ⟫ ملف التنسيق.
+</head>
+<body>
+  <header class="top">
+    <img class="logo" src="https://www.3lines.com.sa/assets/logos/3Lines_logo.png" alt="3Lines"> ⟫ شعار الشركة من موقعها.
+    <h1>Parts Desk</h1>
+    <button id="logout" hidden>Sign out</button> ⟫ `hidden` يخفيه حتى الدخول.
+  </header>
+  <p id="notice" role="status"></p> ⟫ مكان رسائل النظام.
+
+  <form id="login" class="card"> ⟫ نموذج الدخول.
+    <h2>Sign in</h2>
+    <input id="username" placeholder="Username" autocomplete="username"> ⟫ اسم المستخدم.
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password"> ⟫ يخفي الحروف.
+    <button type="submit">Sign in</button>
+  </form>
+
+@@ لوحة النظام | تخطيط الواجهة | المؤشرات والطلبات والمخزون.
+  <main id="app" hidden> ⟫ يظهر بعد تسجيل الدخول.
+    <section class="stats">
+      <div><span>Open</span><b id="open">0</b></div>
+      <div><span>Overdue</span><b id="overdue">0</b></div>
+      <div><span>Issued</span><b id="issued">0</b></div>
+      <div><span>Low stock</span><b id="lowStock">0</b></div>
+    </section>
+
+    <form id="newRequest" class="add"> ⟫ نموذج طلب قطعة.
+      <select id="part"></select> ⟫ يمتلئ من الـ API.
+      <input id="quantity" type="number" min="1" value="1"> ⟫ الكمية.
+      <select id="priority">
+        <option>Routine</option>
+        <option>Urgent</option>
+        <option>AOG</option> ⟫ طائرة متوقفة، أعلى أولوية.
+      </select>
+      <button type="submit">Request part</button>
+      <button id="export" type="button">Export CSV</button>
+    </form>
+
+    <h2>Requests</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Part</th><th>Qty</th><th>Priority</th><th>Due</th><th>Status</th><th>By</th><th></th></tr></thead>
+      <tbody id="requests"></tbody> ⟫ يملؤه JavaScript.
+    </table>
+
+    <h2>Inventory</h2>
+    <table>
+      <thead><tr><th>Number</th><th>Name</th><th>Location</th><th>Stock</th><th>Minimum</th></tr></thead>
+      <tbody id="parts"></tbody> ⟫ جدول المخزون.
+    </table>
+  </main>
+  <script src="app.js"></script> ⟫ ملف الواجهة.
+</body>
+</html>
+@file public/style.css
+@@ هوية الشركة | متغيرات CSS | نفس ألوان وخط موقع 3Lines.
+:root { ⟫ متغيرات الهوية.
+  --ink: #0a0a0a; ⟫ الأسود الأساسي في موقع الشركة.
+  --panel: #171717; ⟫ لون البطاقات.
+  --line: #262626; ⟫ لون الحدود.
+  --blue: #4b96cf; ⟫ أزرق الشركة.
+  --red: #ef6a5a; ⟫ للتنبيهات.
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 32px;
+  background: var(--ink);
+  color: #fff;
+  font: 15px/1.5 "DM Sans", "Segoe UI", Arial, sans-serif;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.logo {
+  height: 104px;
+}
+
+h1 {
+  margin: 0;
+  flex: 1;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.03em; ⟫ مثل عناوين موقع الشركة.
+}
+
+h2 {
+  margin: 28px 0 10px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+@@ البطاقات والنماذج | Grid و Flexbox | المؤشرات والحقول والأزرار.
+#notice {
+  min-height: 22px;
+  color: var(--blue);
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+  max-width: 360px;
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); ⟫ أعمدة تتكيف مع العرض.
+  gap: 12px;
+}
+
+.stats div {
+  padding: 16px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.stats span {
+  display: block;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.stats b {
+  font-size: 32px;
+  font-weight: 500;
+}
+
+#overdue {
+  color: var(--red);
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+input,
+select,
+button {
+  padding: 10px 14px;
+  background: var(--panel);
+  color: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+
+button {
+  background: #fff; ⟫ أزرار موقع الشركة بيضاء.
+  color: #2a77ae; ⟫ بنص أزرق.
+  border-color: #fff;
+  cursor: pointer;
+}
+
+@@ الجداول | تنسيق الجداول | جدول واضح وتمييز المتأخر والمنخفض.
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+}
+
+th,
+td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+th {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.late td {
+  background: rgba(239, 106, 90, 0.14); ⟫ خلفية للصف المتأخر.
+}
+
+.low td {
+  color: var(--red);
+}
+
+.AOG {
+  color: var(--red);
+  font-weight: 600;
+}
+@file public/app.js
+@@ الاتصال بالـ API | fetch و async | دالة واحدة ترسل كل الطلبات مع مفتاح الدخول.
+let session = null; ⟫ بيانات الدخول في الذاكرة.
+const $ = (id) => document.getElementById(id); ⟫ اختصار لجلب العناصر.
+
+async function api(path, options = {}) { ⟫ `async` دالة تنتظر نتائج.
+  const response = await fetch(path, { ⟫ `await` ينتظر رد الخادم.
+    method: options.method || "GET", ⟫ نوع الطلب.
+    headers: { ⟫ ترويسات الطلب.
+      "Content-Type": "application/json", ⟫ نرسل JSON.
+      Authorization: "Bearer " + (session ? session.token : "") ⟫ مفتاح الدخول.
+    },
+    body: options.body ? JSON.stringify(options.body) : undefined ⟫ جسم الطلب.
+  });
+  const data = await response.json(); ⟫ نقرأ الرد.
+  if (!response.ok) { ⟫ هل الرد خطأ؟
+    throw new Error(data.error); ⟫ نرمي الخطأ برسالة الخادم.
+  }
+  return data; ⟫ نرجع البيانات.
+}
+
+function cell(row, value) { ⟫ ينشئ خلية بأمان عبر `textContent`.
+  const td = document.createElement("td");
+  td.textContent = value;
+  row.append(td);
+  return td;
+}
+
+@@ عرض البيانات | بناء الجداول | نحول ردود الـ API إلى جداول.
+function dueText(item) { ⟫ نص المهلة.
+  if (item.status === "Issued") {
+    return "Closed";
+  }
+  const hours = Math.round((item.deadline - Date.now()) / 3600000); ⟫ الساعات المتبقية.
+  return hours < 0 ? Math.abs(hours) + "h overdue" : hours + "h left";
+}
+
+function drawParts(parts) { ⟫ يرسم المخزون.
+  $("parts").textContent = "";
+  $("part").textContent = "";
+  parts.forEach((part) => { ⟫ لكل قطعة.
+    const row = document.createElement("tr");
+    if (part.stock <= part.minimum) { ⟫ تحت حد إعادة الطلب.
+      row.className = "low";
+    }
+    [part.number, part.name, part.location, part.stock, part.minimum].forEach((value) => cell(row, value)); ⟫ خلايا الصف.
+    $("parts").append(row);
+    $("part").append(new Option(part.number + " - " + part.name, part.id)); ⟫ خيار في قائمة الطلب.
+  });
+}
+
+function drawRequests(items) { ⟫ يرسم الطلبات.
+  $("requests").textContent = "";
+  items.forEach((item) => { ⟫ لكل طلب.
+    const row = document.createElement("tr");
+    if (item.overdue) {
+      row.className = "late";
+    }
+    cell(row, item.id);
+    cell(row, item.number);
+    cell(row, item.quantity);
+    cell(row, item.priority).className = item.priority; ⟫ AOG يتلون.
+    cell(row, dueText(item));
+    cell(row, item.status);
+    cell(row, item.requested_by);
+    const action = cell(row, "");
+    if (session.role === "storekeeper" && item.status !== "Issued") { ⟫ الزر لأمين المستودع فقط.
+      const button = document.createElement("button");
+      button.textContent = item.status === "Submitted" ? "Approve" : "Issue";
+      button.addEventListener("click", () => run(() => api("/api/requests/" + item.id + "/advance", { method: "POST" }))); ⟫ يطلب الانتقال للحالة التالية.
+      action.append(button);
+    }
+    $("requests").append(row);
+  });
+}
+
+@@ تحديث البيانات | Promise.all | نجلب كل البيانات معًا.
+async function refresh() { ⟫ يحدث الشاشة كلها.
+  const [stats, parts, requests] = await Promise.all([ ⟫ ثلاثة طلبات في وقت واحد.
+    api("/api/stats"),
+    api("/api/parts"),
+    api("/api/requests")
+  ]);
+  Object.keys(stats).forEach((key) => { ⟫ لكل مؤشر.
+    $(key).textContent = stats[key]; ⟫ نحدث رقمه.
+  });
+  drawParts(parts);
+  drawRequests(requests);
+}
+
+async function run(action) { ⟫ ينفذ عملية ويعرض خطأها.
+  try { ⟫ نحاول التنفيذ.
+    await action();
+    await refresh();
+    $("notice").textContent = "";
+  } catch (error) { ⟫ إذا حدث خطأ.
+    $("notice").textContent = error.message; ⟫ نعرض الرسالة.
+  }
+}
+
+@@ الدخول والطلبات | ربط الأحداث | آخر مرحلة: النظام كامل من الواجهة إلى قاعدة البيانات.
+$("login").addEventListener("submit", async (event) => { ⟫ عند تسجيل الدخول.
+  event.preventDefault();
+  try {
+    session = await api("/api/login", { ⟫ نرسل بيانات الدخول.
+      method: "POST",
+      body: { username: $("username").value, password: $("password").value }
+    });
+    $("password").value = ""; ⟫ لا نترك كلمة المرور في الحقل.
+    $("login").hidden = true;
+    $("app").hidden = false;
+    $("logout").hidden = false;
+    await run(async () => {}); ⟫ نحدث البيانات.
+  } catch (error) {
+    $("notice").textContent = error.message;
+  }
+});
+
+$("newRequest").addEventListener("submit", (event) => { ⟫ عند طلب قطعة.
+  event.preventDefault();
+  run(() => api("/api/requests", { ⟫ نرسل الطلب.
+    method: "POST",
+    body: { partId: $("part").value, quantity: $("quantity").value, priority: $("priority").value }
+  }));
+});
+
+$("export").addEventListener("click", async () => { ⟫ تصدير CSV.
+  const response = await fetch("/api/export.csv", { headers: { Authorization: "Bearer " + session.token } }); ⟫ نطلب الملف.
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await response.blob()); ⟫ رابط مؤقت.
+  link.download = "parts-requests.csv";
+  link.click();
+});
+
+$("logout").addEventListener("click", () => location.reload()); ⟫ يعيد الصفحة ويمسح الجلسة من الذاكرة.

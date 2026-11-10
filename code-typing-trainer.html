@@ -1,0 +1,415 @@
+<title>درب الرموز</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* Layout: a calm corporate workspace. Stage stepper on top, the full source beside the next-character panel, the live project underneath. */
+:root{
+  --bg:#f3f5f8;--panel:#ffffff;--sunk:#f8f9fb;--fg:#1c2733;--muted:#5a6878;--code-next:#6a7787;--line:#dfe4ea;
+  --brand:#1f3a5f;--on-brand:#ffffff;--tint:#e8eef6;--bad:#b4382e;--on-bad:#ffffff;--good:#2d6a55;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141a22;--panel:#1b232d;--sunk:#171e27;--fg:#e3e9f0;--muted:#a0adbb;--code-next:#8e9bab;--line:#2d3744;
+  --brand:#a9c4e6;--on-brand:#14202f;--tint:#25354a;--bad:#ee8176;--on-bad:#2c0a07;--good:#7cc7ab;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a22;--panel:#1b232d;--sunk:#171e27;--fg:#e3e9f0;--muted:#a0adbb;--code-next:#8e9bab;--line:#2d3744;
+  --brand:#a9c4e6;--on-brand:#14202f;--tint:#25354a;--bad:#ee8176;--on-bad:#2c0a07;--good:#7cc7ab;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.65;
+  padding-block:20px 36px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+code{font-family:var(--mono);font-size:.9em;background:var(--tint);padding:0 .35em;border-radius:3px;direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1280px;margin-inline:auto;display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.eyebrow{margin:0;font-size:13px;color:var(--muted)}
+h1{margin:0;font-size:26px;font-weight:600;line-height:1.3;color:var(--brand)}
+.metrics{display:flex;gap:32px;margin:0}
+.metrics div{display:grid}
+.metrics dt{font-size:12.5px;color:var(--muted)}
+.metrics dd{margin:0;font:600 21px/1.3 var(--mono);font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.steps{display:flex;gap:2px;overflow-x:auto;padding-bottom:2px;list-style:none;margin:0;padding-inline:0}
+.steps li{flex:1 0 auto}
+.steps button{width:100%;background:none;border:0;border-top:3px solid var(--line);padding:7px 4px 2px;text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+.steps button b{font:600 12px var(--mono);margin-inline-end:5px}
+.steps .done button{border-top-color:var(--good);color:var(--fg)}
+.steps .now button{border-top-color:var(--brand);color:var(--brand);font-weight:600}
+.bench{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:stretch}
+.side{display:grid;gap:14px;align-content:start;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+.label{margin:0;font-size:12.5px;color:var(--muted)}
+.next{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center}
+.glyph{height:92px;display:grid;place-items:center;background:var(--brand);color:var(--on-brand);border-radius:6px;font:600 46px/1 var(--mono)}
+.next h2{margin:0;font-size:18px;font-weight:600;line-height:1.4}
+.how{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px;font-size:13px;color:var(--muted)}
+kbd{font:600 12.5px var(--mono);background:var(--sunk);color:var(--fg);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 7px;direction:ltr}
+.side p.txt{margin:0}
+.block{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:11px}
+.muted{color:var(--muted);margin:0}
+.editor{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.ebar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--sunk);font-size:13.5px}
+.fname{font-family:var(--mono);direction:ltr}
+#status{color:var(--muted)}
+#status.warn{color:var(--bad);font-weight:600}
+.code{direction:ltr;text-align:left;font:400 18px/1.8 var(--mono);height:430px;overflow:auto;padding-block:10px;cursor:text}
+.row{display:flex;white-space:pre;width:max-content;min-width:100%;padding-right:20px;min-height:1.8em}
+.row.on{background:var(--tint)}
+.row.head .num{color:var(--brand)}
+.num{width:50px;flex:none;text-align:right;padding-right:16px;color:var(--code-next);font-size:13px;user-select:none}
+.code span.c{color:var(--code-next)}
+.code span.c.ok{color:var(--fg)}
+.code span.c.cur{background:var(--brand);color:var(--on-brand);border-radius:2px}
+.code span.c.bad{background:var(--bad);color:var(--on-bad)}
+.code span.c.miss{text-decoration:underline solid var(--bad) 1px;text-underline-offset:3px}
+.code span.nl{opacity:.55;font-size:.75em}
+.code span.nl.cur{opacity:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.chead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--sunk);font-size:13.5px}
+.chead strong{font-weight:600}
+iframe{display:block;width:100%;height:430px;border:0;background:#fff}
+.finish{padding:18px;display:grid;gap:12px;border-color:var(--good)}
+.finish h2{margin:0;font-size:21px;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:6px 15px;font-weight:500}
+.btn.main{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.link{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:13px}
+textarea{width:100%;height:150px;direction:ltr;text-align:left;font:13px/1.5 var(--mono);background:var(--sunk);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:8px}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.code{height:320px;font-size:16px}}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <header>
+    <div>
+      <p class="eyebrow">مشروع التدريب · HTML و JavaScript</p>
+      <h1>لوحة المهام</h1>
+    </div>
+    <dl class="metrics">
+      <div><dt>الإنجاز</dt><dd id="mDone">0%</dd></div>
+      <div><dt>الدقة</dt><dd id="mAcc">100%</dd></div>
+      <div><dt>كلمة/دقيقة</dt><dd id="mWpm">0</dd></div>
+      <div><dt>الأخطاء</dt><dd id="mErr">0</dd></div>
+    </dl>
+  </header>
+
+  <ol class="steps" id="steps" aria-label="مراحل المشروع"></ol>
+
+  <section class="card finish" id="finish" hidden>
+    <h2>أنهيت المشروع وكتبته كله بنفسك</h2>
+    <p class="muted" id="fStats"></p>
+    <p class="muted">لتشغيله عندك: أنشئ ملف <code>index.html</code> في VS Code، الصق الكود، ثم افتحه في المتصفح.</p>
+    <div class="acts"><button class="btn main" id="bCopy">انسخ كود المشروع</button><span id="copied" class="muted" role="status"></span></div>
+    <textarea id="copyBox" aria-label="كود المشروع" readonly hidden></textarea>
+  </section>
+
+  <div class="bench">
+    <aside class="side">
+      <div class="next" aria-live="polite">
+        <div class="glyph" id="glyph" dir="ltr"></div>
+        <div>
+          <p class="label">الحرف التالي</p>
+          <h2 id="nName"></h2>
+          <div class="how" id="nHow"></div>
+        </div>
+      </div>
+      <p class="txt" id="nWhy"></p>
+      <div class="block" id="wordBlock"><p class="label">الكلمة الحالية</p><p class="txt" id="nWord"></p></div>
+      <div class="block"><p class="label">هذا السطر</p><p class="txt" id="nLine"></p></div>
+      <div class="block"><p class="label" id="stName"></p><p class="txt muted" id="stIntro"></p></div>
+    </aside>
+
+    <section class="editor">
+      <div class="ebar"><span class="fname">index.html</span><span id="status" role="status"></span></div>
+      <div class="code" id="code"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="chead">
+      <strong>مشروعك الآن</strong>
+      <span class="muted">يتحدث مع تقدمك. ملف التنسيق style.css جاهز ولا تحتاج تكتبه.</span>
+    </div>
+    <iframe id="preview" sandbox="allow-scripts" title="معاينة المشروع"></iframe>
+  </section>
+
+  <div class="acts">
+    <button class="link" id="bReset">ابدأ المشروع من أول</button>
+    <span id="confirmBox" hidden><span class="muted">راح يمسح تقدمك. متأكد؟</span> <button class="link" id="bYes">نعم، امسح</button> <button class="link" id="bNo">تراجع</button></span>
+  </div>
+</div>
+
+<script>
+const STYLE=`*{box-sizing:border-box}
+body{margin:0;padding:28px;background:#f3f5f8;color:#1c2733;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #dfe4ea;margin-bottom:18px}
+h1{margin:0 0 10px;font-size:24px;font-weight:600;color:#1f3a5f}
+#summary{margin:0;color:#5a6878}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+input,select,button{font:inherit;padding:7px 11px;border:1px solid #cfd6df;border-radius:5px;background:#fff;color:inherit}
+input{flex:1 1 220px}
+.add button{background:#1f3a5f;border-color:#1f3a5f;color:#fff;cursor:pointer}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.column{background:#e9edf2;border-radius:6px;padding:12px}
+h2{margin:0 0 10px;font-size:14px;font-weight:600;color:#44566b}
+.list{display:grid;gap:8px;min-height:50px}
+.card{background:#fff;border:1px solid #dfe4ea;border-inline-start:3px solid #9aa7b6;border-radius:5px;padding:10px}
+.card.high{border-inline-start-color:#b4382e}
+.card p{margin:0 0 8px}
+.actions{display:flex;gap:5px}
+.actions button{padding:2px 9px;font-size:12.5px;color:#44566b;cursor:pointer}`;
+
+const P=[
+{t:'أساس الصفحة',i:'كل صفحة ويب تبدأ بهذا الهيكل.',l:[
+['<!doctype html>','يخبر المتصفح أن الملف صفحة HTML حديثة.'],
+['<html lang="en">','بداية الصفحة، و`lang` يحدد لغتها.'],
+['<head>','معلومات الصفحة التي لا تظهر داخلها.'],
+['  <meta charset="utf-8">','يضمن عرض كل الحروف بشكل صحيح.'],
+['  <title>Task Board</title>','الاسم الظاهر في تبويب المتصفح.'],
+['  <link rel="stylesheet" href="style.css">','يربط الصفحة بملف التنسيق الجاهز، وبعدها يتغير شكلها.'],
+['</head>','نهاية قسم المعلومات.'],
+['<body>','من هنا يبدأ كل ما يراه المستخدم.'],
+['']]},
+{t:'الترويسة',i:'اسم اللوحة وملخص الإنجاز.',l:[
+['  <header class="top">','`class` اسم يستخدمه ملف التنسيق.'],
+['    <h1>Task Board</h1>','العنوان الرئيسي للصفحة.'],
+['    <p id="summary">0 tasks</p>','`id` يخلي JavaScript يوصل لهذا النص ويغيره.'],
+['  </header>','نهاية الترويسة.'],
+['']]},
+{t:'نموذج الإضافة',i:'الحقول التي يضيف منها المستخدم مهمة.',l:[
+['  <form id="form" class="add">','نموذج يجمع الحقول.'],
+['    <input id="title" placeholder="Write a task" autocomplete="off">','حقل نص لعنوان المهمة.'],
+['    <select id="priority">','قائمة اختيار الأولوية.'],
+['      <option value="low">Low</option>','خيار الأولوية العادية.'],
+['      <option value="high">High</option>','خيار الأولوية العالية.'],
+['    </select>','نهاية القائمة.'],
+['    <button type="submit">Add task</button>','زر يرسل النموذج.'],
+['  </form>','نهاية النموذج.'],
+['']]},
+{t:'أعمدة اللوحة',i:'ثلاثة أعمدة، وكل عمود له id تدخل فيه المهام.',l:[
+['  <main class="board">','الحاوية الرئيسية للأعمدة.'],
+['    <section class="column">','العمود الأول.'],
+['      <h2>To do</h2>','عنوان عمود المهام الجديدة.'],
+['      <div class="list" id="todo"></div>','مكان بطاقات هذا العمود.'],
+['    </section>','نهاية العمود الأول.'],
+['    <section class="column">','العمود الثاني.'],
+['      <h2>Doing</h2>','عنوان المهام الجارية.'],
+['      <div class="list" id="doing"></div>','مكان بطاقات المهام الجارية.'],
+['    </section>','نهاية العمود الثاني.'],
+['    <section class="column">','العمود الثالث.'],
+['      <h2>Done</h2>','عنوان المهام المنتهية.'],
+['      <div class="list" id="done"></div>','مكان بطاقات المهام المنتهية.'],
+['    </section>','نهاية العمود الثالث.'],
+['  </main>','نهاية الأعمدة، وخلصنا HTML.'],
+['']]},
+{t:'البيانات',i:'نبدأ JavaScript: نحفظ المهام في مصفوفة. نتيجة هذا الجزء تظهر في مرحلة العرض.',l:[
+['  <script>','بداية كود JavaScript داخل الصفحة.'],
+['    const order = ["todo", "doing", "done"];','ترتيب الأعمدة من البداية للنهاية.'],
+['    const saved = localStorage.getItem("tasks");','نقرأ المهام المحفوظة في المتصفح.'],
+['    let tasks = saved ? JSON.parse(saved) : [','إذا فيه محفوظ نستخدمه، وإلا نبدأ بالقائمة التالية.'],
+['      { id: 1, title: "Read the brief", priority: "high", status: "todo" },','كائن يمثل مهمة واحدة وخصائصها.'],
+['      { id: 2, title: "Build the page", priority: "low", status: "doing" },','مهمة ثانية في عمود الجاري.'],
+['      { id: 3, title: "Meet the team", priority: "low", status: "done" }','آخر عنصر بدون فاصلة بعده.'],
+['    ];','نهاية المصفوفة والأمر.'],
+[''],
+['    function save() {','دالة تحفظ المهام.'],
+['      localStorage.setItem("tasks", JSON.stringify(tasks));','نحول المصفوفة إلى نص ونحفظه.'],
+['    }','نهاية الدالة.'],
+['']]},
+{t:'تحريك المهام',i:'دوال تنقل المهمة بين الأعمدة أو تحذفها.',l:[
+['    function moveTask(id, step) {','`step` يكون 1 للأمام أو -1 للخلف.'],
+['      const task = tasks.find((item) => item.id === id);','نبحث عن المهمة برقمها.'],
+['      const next = order.indexOf(task.status) + step;','نحسب رقم العمود الجديد.'],
+['      if (next < 0 || next >= order.length) {','نتأكد أن العمود الجديد موجود.'],
+['        return;','إذا غير موجود نوقف الدالة.'],
+['      }','نهاية الشرط.'],
+['      task.status = order[next];','نغير حالة المهمة.'],
+['      save();','نحفظ التغيير.'],
+['      render();','نعيد رسم اللوحة.'],
+['    }','نهاية الدالة.'],
+[''],
+['    function removeTask(id) {','دالة حذف مهمة.'],
+['      tasks = tasks.filter((item) => item.id !== id);','نبقي كل المهام ما عدا المحذوفة.'],
+['      save();','نحفظ التغيير.'],
+['      render();','نعيد رسم اللوحة.'],
+['    }','نهاية الدالة.'],
+['']]},
+{t:'بطاقة المهمة',i:'نبني شكل المهمة وأزرارها من JavaScript.',l:[
+['    function addButton(parent, label, action) {','دالة مساعدة تنشئ زرًا.'],
+['      const button = document.createElement("button");','ننشئ عنصر زر جديد.'],
+['      button.type = "button";','حتى لا يرسل النموذج بالخطأ.'],
+['      button.textContent = label;','نص الزر.'],
+['      button.addEventListener("click", action);','ننفذ `action` عند الضغط.'],
+['      parent.append(button);','نضيف الزر داخل العنصر الأب.'],
+['    }','نهاية الدالة.'],
+[''],
+['    function createCard(task) {','دالة تصنع بطاقة لمهمة واحدة.'],
+['      const card = document.createElement("article");','عنصر البطاقة.'],
+['      card.className = "card " + task.priority;','نضيف الأولوية حتى يتغير لون البطاقة.'],
+['      const text = document.createElement("p");','عنصر عنوان المهمة.'],
+['      text.textContent = task.title;','نضع عنوان المهمة فيه.'],
+['      const actions = document.createElement("div");','حاوية الأزرار.'],
+['      actions.className = "actions";','اسم التنسيق للحاوية.'],
+['      addButton(actions, "Back", () => moveTask(task.id, -1));','زر يرجع المهمة عمود.'],
+['      addButton(actions, "Next", () => moveTask(task.id, 1));','زر يقدم المهمة عمود.'],
+['      addButton(actions, "Delete", () => removeTask(task.id));','زر حذف المهمة.'],
+['      card.append(text, actions);','نجمع العنوان والأزرار في البطاقة.'],
+['      return card;','نرجع البطاقة الجاهزة.'],
+['    }','نهاية الدالة.'],
+['']]},
+{t:'عرض اللوحة',i:'هنا تظهر المهام، وتشتغل الأزرار لأول مرة.',l:[
+['    function render() {','دالة ترسم اللوحة من جديد.'],
+['      order.forEach((name) => {','نمر على كل عمود.'],
+['        document.getElementById(name).innerHTML = "";','نفرغ العمود قبل الرسم.'],
+['      });','نهاية التكرار.'],
+['      tasks.forEach((task) => {','نمر على كل مهمة.'],
+['        document.getElementById(task.status).append(createCard(task));','نضع بطاقتها في عمودها.'],
+['      });','نهاية التكرار.'],
+['      const finished = tasks.filter((task) => task.status === "done").length;','نعد المهام المنتهية.'],
+['      document.getElementById("summary").textContent = finished + " of " + tasks.length + " done";','نكتب الملخص في الترويسة.'],
+['    }','نهاية الدالة.'],
+[''],
+['    render();','نشغل الرسم أول ما تفتح الصفحة.'],
+['']]},
+{t:'إضافة مهمة',i:'آخر مرحلة: نربط النموذج، ويكتمل مشروعك.',l:[
+['    document.getElementById("form").addEventListener("submit", (event) => {','ننفذ الكود عند إرسال النموذج.'],
+['      event.preventDefault();','نمنع إعادة تحميل الصفحة.'],
+['      const input = document.getElementById("title");','نجيب حقل العنوان.'],
+['      const title = input.value.trim();','نقرأ النص ونحذف المسافات الزائدة.'],
+['      if (title === "") {','هل الحقل فاضي؟'],
+['        return;','إذا فاضي لا نضيف شيء.'],
+['      }','نهاية الشرط.'],
+['      tasks.push({','نضيف مهمة جديدة للمصفوفة.'],
+['        id: Date.now(),','نستخدم الوقت الحالي كرقم فريد.'],
+['        title: title,','عنوان المهمة.'],
+['        priority: document.getElementById("priority").value,','الأولوية المختارة.'],
+['        status: "todo"','كل مهمة جديدة تبدأ في أول عمود.'],
+['      });','نهاية الكائن والأمر.'],
+['      input.value = "";','نفرغ الحقل.'],
+['      save();','نحفظ المهام.'],
+['      render();','نرسم اللوحة.'],
+['    });','نهاية دالة الإرسال.'],
+['  <\/script>','نهاية JavaScript.'],
+['</body>','نهاية محتوى الصفحة.'],
+['</html>','نهاية المشروع.']]}
+];
+
+const SYM={
+'<':['قوس فتح','يبدأ وسم HTML، ويعني أصغر من في JavaScript.'],'>':['قوس إغلاق','ينهي وسم HTML، ويعني أكبر من في JavaScript.'],
+'/':['شرطة مائلة','في HTML تدل على وسم الإغلاق.'],'=':['يساوي','يعطي قيمة، وتكراره يعني مقارنة.'],'"':['علامة تنصيص','تحيط بالنص من بدايته ونهايته.'],
+'(':['قوس دائري فاتح','يبدأ مدخلات الدالة أو الشرط.'],')':['قوس دائري غالق','ينهي مدخلات الدالة أو الشرط.'],
+'{':['قوس معقوف فاتح','يبدأ مجموعة أوامر أو كائن.'],'}':['قوس معقوف غالق','ينهي مجموعة الأوامر أو الكائن.'],
+'[':['قوس مربع فاتح','يبدأ مصفوفة أو يوصل لعنصر فيها.'],']':['قوس مربع غالق','ينهي المصفوفة.'],
+';':['فاصلة منقوطة','تنهي الأمر في JavaScript.'],':':['نقطتان','تفصل الاسم عن القيمة في الكائن.'],',':['فاصلة','تفصل بين العناصر والمدخلات.'],
+'.':['نقطة','توصلك لخاصية أو دالة داخل شيء.'],'!':['علامة تعجب','تعني النفي، مثل لا يساوي.'],'+':['زائد','يجمع الأرقام ويربط النصوص.'],'-':['ناقص','للطرح، أو جزء من اسم في HTML.'],
+'?':['علامة استفهام','تسأل عن شرط وتختار قيمة.'],'|':['خط عمودي','اثنان معًا يعنيان أو.'],' ':['مسافة','تفصل الكلمات وتسهل القراءة.'],'\n':['سطر جديد','اضغط Enter للانتقال للسطر التالي.']
+};
+const WORD={doctype:'نوع المستند',html:'جذر الصفحة',lang:'لغة الصفحة',head:'معلومات الصفحة',meta:'معلومة عن الصفحة',charset:'ترميز الحروف',title:'عنوان',link:'يربط ملفًا خارجيًا',rel:'نوع الملف المرتبط',stylesheet:'ملف تنسيق',href:'مسار الملف أو الرابط',body:'محتوى الصفحة الظاهر',header:'ترويسة',class:'اسم للتنسيق',id:'اسم فريد للعنصر',h1:'عنوان رئيسي',h2:'عنوان فرعي',p:'فقرة نص',form:'نموذج',input:'حقل إدخال',placeholder:'نص إرشادي داخل الحقل',autocomplete:'الإكمال التلقائي',select:'قائمة اختيار',option:'خيار داخل القائمة',value:'القيمة',button:'زر',type:'النوع',main:'المحتوى الرئيسي',section:'قسم',div:'حاوية عامة',script:'كود JavaScript',const:'ينشئ قيمة لا يعاد تعيينها',let:'ينشئ متغيرًا قابلًا للتغيير',function:'ينشئ دالة',return:'يرجع نتيجة ويوقف الدالة',if:'إذا تحقق الشرط',localStorage:'تخزين داخل المتصفح',getItem:'يقرأ قيمة محفوظة',setItem:'يحفظ قيمة',JSON:'صيغة لتحويل البيانات إلى نص',parse:'يحول النص إلى بيانات',stringify:'يحول البيانات إلى نص',find:'يجد أول عنصر مطابق',filter:'يبقي العناصر المطابقة',indexOf:'يعطي مكان العنصر',length:'عدد العناصر',document:'الصفحة الحالية',createElement:'ينشئ عنصر HTML',className:'اسم التنسيق للعنصر',textContent:'نص العنصر',append:'يضيف عنصرًا في النهاية',addEventListener:'ينفذ كودًا عند حدث',click:'حدث الضغط',submit:'حدث إرسال النموذج',preventDefault:'يلغي السلوك الافتراضي',forEach:'ينفذ كودًا لكل عنصر',innerHTML:'محتوى العنصر',getElementById:'يجلب عنصرًا عبر id',trim:'يحذف المسافات من الطرفين',push:'يضيف عنصرًا للمصفوفة',Date:'أداة الوقت',now:'الوقت الحالي',event:'معلومات الحدث',status:'حالة المهمة',priority:'أولوية المهمة',tasks:'مصفوفة المهام',task:'مهمة واحدة',order:'ترتيب الأعمدة',save:'دالة الحفظ',render:'دالة الرسم',moveTask:'دالة تحريك المهمة',removeTask:'دالة حذف المهمة',createCard:'دالة إنشاء البطاقة',addButton:'دالة إنشاء الزر'};
+const PAIRS={'=>':'سهم الدالة: يفصل المدخلات عن الكود','===':'مقارنة صارمة','!==':'لا يساوي بشكل صارم','||':'أو','>=':'أكبر من أو يساوي','</':'بداية وسم إغلاق','<!':'بداية تعريف المستند'};
+const SHIFTED={'~':'`','!':'1','@':'2','#':'3','$':'4','%':'5','^':'6','&':'7','*':'8','(':'9',')':'0','_':'-','+':'=','{':'[','}':']','|':'\\',':':';','"':"'",'<':',','>':'.','?':'/'};
+const FING=[['`1qaz','خنصر اليسرى'],['2wsx','بنصر اليسرى'],['3edc','وسطى اليسرى'],['45rtfgvb','سبابة اليسرى'],['67yuhjnm','سبابة اليمنى'],['8ik,','وسطى اليمنى'],['9ol.','بنصر اليمنى'],["0-=p[]\\;'/",'خنصر اليمنى']];
+
+const $=i=>document.getElementById(i);
+const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const rich=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const KEY='rumuz-board-v1';
+let st={pos:0,typed:0,errs:0,ms:0,miss:{},weak:{}};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+let text=[],spans=[],rowOf=[],rows=[],notes=[],stageAt=[],stageStart=[],last=0,finished=false;
+function build(){
+ const c=$('code');let n=0;
+ P.forEach((s,si)=>{stageStart.push(text.length);
+  s.l.forEach(a=>{n++;const code=a[0],r=document.createElement('div');r.className='row';
+   const num=document.createElement('span');num.className='num';num.textContent=n;r.append(num);
+   const isLast=si===P.length-1&&a===s.l[s.l.length-1];
+   const chars=[...code];if(!isLast)chars.push('\n');
+   chars.forEach(ch=>{const sp=document.createElement('span');sp.className='c'+(ch==='\n'?' nl':'');sp.textContent=ch==='\n'?(code===''?'':'↵'):ch;r.append(sp);
+    text.push(ch);spans.push(sp);rowOf.push(rows.length);stageAt.push(si)});
+   notes.push(a[1]||'');c.append(r);rows.push(r)})});
+ const ol=$('steps');P.forEach((s,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.innerHTML='<b>'+(i+1)+'</b>'+s.t;
+  b.onclick=()=>{b.blur();jump(stageStart[i])};li.append(b);ol.append(li)});
+}
+function lineStart(p){return p===0||text[p-1]==='\n'}
+function skip(p){if(!lineStart(p))return p;for(;;){let q=p;while(text[q]===' ')q++;if(text[q]==='\n'){p=q+1;if(p>=text.length)return p;continue}return q}}
+function classes(){spans.forEach((s,i)=>{const nl=text[i]==='\n'?' nl':'';s.className='c'+nl+(i<st.pos?' ok':'')+(i<st.pos&&st.miss[i]?' miss':'')})}
+function jump(p){finished=false;$('finish').hidden=true;st.pos=skip(p);classes();persist();paint();preview();metrics();say()}
+function say(msg,warn){const n=$('status');n.classList.toggle('warn',!!warn);n.textContent=msg||(document.hasFocus()?'اكتب الحرف المحدد':'اضغط على الكود ثم اكتب')}
+function word(p){const re=/[A-Za-z0-9_]/;if(!re.test(text[p]||''))return'';let a=p,b=p;while(a>0&&re.test(text[a-1]))a--;while(re.test(text[b+1]||''))b++;return text.slice(a,b+1).join('')}
+function pair(p){for(const k of Object.keys(PAIRS).sort((a,b)=>b.length-a.length)){for(let o=0;o<k.length;o++){if(p-o>=0&&text.slice(p-o,p-o+k.length).join('')===k)return k}}return''}
+function paint(){
+ document.querySelectorAll('.row.on').forEach(r=>r.classList.remove('on'));
+ const ch=text[st.pos];
+ $('steps').querySelectorAll('li').forEach((li,i)=>{const cur=finished?P.length:stageAt[st.pos];li.className=i<cur?'done':i===cur?'now':''});
+ $('mDone').textContent=Math.round(st.pos/text.length*100)+'%';
+ if(finished||ch===undefined)return;
+ const sp=spans[st.pos];sp.classList.add('cur');rows[rowOf[st.pos]].classList.add('on');
+ const c=$('code'),a=sp.getBoundingClientRect(),b=c.getBoundingClientRect();
+ if(a.top<b.top+50||a.bottom>b.bottom-50)c.scrollTop+=a.top-b.top-b.height/2;
+ if(a.left<b.left+60||a.right>b.right-40)c.scrollLeft+=a.left-b.left-b.width/2;
+ $('glyph').textContent=ch===' '?'␣':ch==='\n'?'↵':ch;
+ const s=SYM[ch];let name,why;
+ if(s){[name,why]=s}else if(/[A-Z]/.test(ch)){name='حرف كبير';why='اكتبه كبيرًا، JavaScript تفرق بين الحرف الكبير والصغير.'}else if(/[a-z]/.test(ch)){name='حرف صغير';why='اكتبه كما تراه في الكود.'}else if(/[0-9]/.test(ch)){name='رقم';why='اكتبه من صف الأرقام.'}else{name='رمز';why='اكتبه كما تراه.'}
+ $('nName').textContent=name;$('nWhy').textContent=why;
+ const up=/[A-Z]/.test(ch),sh=up||ch in SHIFTED,base=up?ch.toLowerCase():(SHIFTED[ch]||ch);
+ let fin=ch===' '?'الإبهام':ch==='\n'?'خنصر اليمنى':'';FING.forEach(f=>{if(f[0].includes(base))fin=f[1]});
+ const label=ch===' '?'Space':ch==='\n'?'Enter':up?ch:esc(ch);
+ $('nHow').innerHTML=(sh?'<kbd>Shift</kbd> + ':'')+'<kbd>'+label+'</kbd><span>'+fin+'</span>';
+ const w=word(st.pos),p=pair(st.pos);let wt='';
+ if(p)wt='<code>'+esc(p)+'</code> '+PAIRS[p];else if(w&&WORD[w])wt='<code>'+esc(w)+'</code> '+WORD[w];else if(w)wt='<code>'+esc(w)+'</code> اسم في الكود';
+ $('wordBlock').hidden=!wt;$('nWord').innerHTML=wt;
+ $('nLine').innerHTML=rich(notes[rowOf[st.pos]]||'سطر فارغ لتنظيم الكود.');
+ const si=stageAt[st.pos];$('stName').textContent='المرحلة '+(si+1)+' من '+P.length+': '+P[si].t;$('stIntro').textContent=P[si].i;
+}
+function acc(){return st.typed?Math.max(0,Math.round((st.typed-st.errs)/st.typed*100)):100}
+function wpm(){return st.ms>0?Math.round(((st.typed-st.errs)/5)/(st.ms/60000)):0}
+function metrics(){$('mAcc').textContent=acc()+'%';$('mWpm').textContent=wpm();$('mErr').textContent=st.errs}
+function source(){return text.slice(0,st.pos).join('')}
+function page(src,forPreview){
+ let out=src.replace('<link rel="stylesheet" href="style.css">','<style>\n'+STYLE+'\n</style>');
+ if(out.lastIndexOf('<script>')>out.lastIndexOf('</'+'script>'))out+='\n</'+'script>';
+ if(forPreview)out=out.replace('<script>','<script>Object.defineProperty(window,"localStorage",{value:{getItem(){return null},setItem(){}}});</'+'script>\n<script>');
+ return out}
+function preview(){$('preview').srcdoc=page(source(),true)||' '}
+function inScript(){const s=source();return s.lastIndexOf('<script>')>s.lastIndexOf('</'+'script>')}
+function finish(){finished=true;persist();paint();preview();
+ const top=Object.entries(st.weak).filter(x=>x[0]!=='\n').sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]==' '?'المسافة':x[0]);
+ $('fStats').textContent='الدقة '+acc()+'% · السرعة '+wpm()+' كلمة في الدقيقة'+(top.length?' · ركز في تدريبك القادم على: '+top.join('  '):'');
+ $('finish').hidden=false;say('انتهى المشروع');$('finish').scrollIntoView({block:'nearest'})}
+
+document.addEventListener('keydown',e=>{
+ if(finished||e.ctrlKey||e.metaKey||e.altKey)return;
+ const ae=document.activeElement;if(ae&&ae.matches('textarea,button:focus-visible'))return;
+ const key=e.key==='Enter'?'\n':e.key;if(key.length!==1)return;
+ e.preventDefault();
+ if(/[\u0600-\u06FF]/.test(key)){say('لوحة المفاتيح على العربي، حوّلها بـ Alt + Shift',true);return}
+ const now=performance.now();if(last)st.ms+=Math.min(now-last,3000);last=now;
+ st.typed++;const want=text[st.pos],sp=spans[st.pos];
+ if(key===want){
+  const start=stageAt[st.pos];st.pos=st.pos+1;st.pos=skip(st.pos);
+  sp.className='c ok'+(st.miss[st.pos-1]?' miss':'')+(want==='\n'?' nl':'');
+  classes();
+  if(st.pos>=text.length){metrics();finish();return}
+  if(stageAt[st.pos]!==start||(want==='\n'&&!inScript()))preview();
+  say(e.getModifierState&&e.getModifierState('CapsLock')?'زر Caps Lock شغال، اطفيه':'',e.getModifierState&&e.getModifierState('CapsLock'));
+  paint()
+ }else{
+  st.errs++;st.miss[st.pos]=1;st.weak[want]=(st.weak[want]||0)+1;
+  sp.classList.add('bad');setTimeout(()=>sp.classList.remove('bad'),220);
+  say('المطلوب '+(want==='\n'?'Enter':want===' '?'مسافة':want)+' وكتبت '+(key===' '?'مسافة':key==='\n'?'Enter':key),true)
+ }
+ metrics();persist()
+});
+addEventListener('focus',()=>say());addEventListener('blur',()=>say());
+$('code').addEventListener('click',()=>{window.focus();say()});
+$('bCopy').onclick=()=>{const code=page(text.join(''),false)+'\n',done=()=>{$('copied').textContent='تم النسخ'},fail=()=>{const b=$('copyBox');b.hidden=false;b.value=code;b.select();$('copied').textContent='انسخ الكود من المربع بالأسفل'};
+ try{navigator.clipboard.writeText(code).then(done,fail)}catch(e){fail()}};
+$('bReset').onclick=()=>{$('confirmBox').hidden=false;$('bReset').hidden=true};
+$('bNo').onclick=()=>{$('confirmBox').hidden=true;$('bReset').hidden=false};
+$('bYes').onclick=()=>{st={pos:0,typed:0,errs:0,ms:0,miss:{},weak:{}};$('bNo').click();document.activeElement.blur();jump(0);metrics()};
+
+build();
+st.pos=skip(st.pos);
+classes();metrics();
+if(st.pos>=text.length){finish()}else{paint();preview();say()}
+</script>

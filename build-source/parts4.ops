@@ -1,0 +1,753 @@
+#### from=const seed = require("./seed-data.json");
+const path = require("node:path"); ⟫ أدوات المسارات.
+const fs = require("node:fs"); ⟫ أدوات الملفات.
+#### end
+#### from=const db = new DatabaseSync("parts-desk.db");
+const dataDir = process.env.DATA_DIR || __dirname; ⟫ مكان البيانات يحدد من الإعدادات.
+fs.mkdirSync(dataDir, { recursive: true }); ⟫ ننشئ المجلد إذا غير موجود.
+const db = new DatabaseSync(path.join(dataDir, "parts-desk.db")); ⟫ يفتح قاعدة البيانات أو ينشئها.
+db.exec("PRAGMA journal_mode = WAL"); ⟫ يحمي البيانات عند انقطاع التشغيل.
+db.exec("PRAGMA busy_timeout = 5000"); ⟫ ينتظر بدل الفشل إذا كانت القاعدة مشغولة.
+#### end
+#### from=    station TEXT NOT NULL ⟫ المحطة: RUH أو JED أو DMM.
+    station TEXT NOT NULL, ⟫ المحطة: RUH أو JED أو DMM.
+    active INTEGER NOT NULL DEFAULT 1, ⟫ الحساب مفعل أو موقوف.
+    must_change INTEGER NOT NULL DEFAULT 0 ⟫ هل يجب تغيير كلمة المرور؟
+#### end
+#### from=  CREATE TABLE IF NOT EXISTS lots (
+  CREATE TABLE IF NOT EXISTS sessions ( ⟫ الجلسات تبقى بعد إعادة التشغيل.
+    token_hash TEXT PRIMARY KEY, ⟫ بصمة المفتاح فقط، وليس المفتاح نفسه.
+    username TEXT NOT NULL REFERENCES users(username), ⟫ صاحب الجلسة.
+    expires_at INTEGER NOT NULL ⟫ وقت الانتهاء.
+  );
+  CREATE TABLE IF NOT EXISTS audit_log ( ⟫ سجل كل عملية تغيير في النظام.
+    id INTEGER PRIMARY KEY, ⟫ رقم السجل.
+    actor TEXT NOT NULL, ⟫ من نفذها.
+    action TEXT NOT NULL, ⟫ ما الذي نفذه.
+    ip TEXT NOT NULL, ⟫ من أي عنوان.
+    at INTEGER NOT NULL ⟫ متى.
+  );
+  CREATE TABLE IF NOT EXISTS lots ( ⟫ كل دفعة وصلت للمستودع، وهذا أساس التتبع.
+#### end
+#### from=`); ⟫ نهاية أوامر إنشاء الجداول.
+  CREATE INDEX IF NOT EXISTS idx_lots_part ON lots(part_id, station); ⟫ الفهارس تسرّع البحث.
+  CREATE INDEX IF NOT EXISTS idx_requests_status ON requests(status); ⟫ فهرس الحالات.
+  CREATE INDEX IF NOT EXISTS idx_issues_lot ON issues(lot_id); ⟫ فهرس التتبع.
+  CREATE INDEX IF NOT EXISTS idx_issues_at ON issues(at); ⟫ فهرس التواريخ.
+  CREATE INDEX IF NOT EXISTS idx_events_request ON events(request_id); ⟫ فهرس السجل.
+  CREATE INDEX IF NOT EXISTS idx_movements_part ON movements(part_id); ⟫ فهرس الحركات.
+`); ⟫ نهاية أوامر إنشاء الجداول.
+#### end
+#### from=function loadSeed() {
+#### to=  const now = Date.now(); ⟫ نحسب الأوقات نسبة للآن.
+function loadSeed() { ⟫ يعبئ بيانات التدريب.
+  const seed = require("./seed-data.json"); ⟫ لا يقرأ الملف إلا في وضع التدريب.
+  const now = Date.now(); ⟫ نحسب الأوقات نسبة للآن.
+#### end
+#### from=if (total === 0) { ⟫ نعبئ مرة واحدة فقط.
+#### to=  db.exec("COMMIT"); ⟫ نثبت التغييرات.
+#### plus=1
+if (total === 0 && process.env.SEED_DEMO === "true") { ⟫ بيانات التدريب بطلب صريح فقط.
+  db.exec("BEGIN"); ⟫ بداية معاملة: كلها تنجح أو كلها تلغى.
+  loadSeed(); ⟫ نعبئ البيانات.
+  db.exec("COMMIT"); ⟫ نثبت التغييرات.
+} else if (total === 0) { ⟫ أول تشغيل حقيقي.
+  const username = process.env.ADMIN_USERNAME; ⟫ اسم المدير من الإعدادات.
+  const password = process.env.ADMIN_PASSWORD; ⟫ كلمة مروره المؤقتة.
+  if (!username || !password || password.length < 12) { ⟫ لا تشغيل بدون مدير قوي.
+    throw new Error("First start needs ADMIN_USERNAME and ADMIN_PASSWORD with at least 12 characters"); ⟫ رسالة واضحة.
+  }
+  db.prepare("INSERT INTO users (username, password, full_name, role, station, must_change) VALUES (?, ?, ?, 'admin', 'ALL', 1)").run(username, hashPassword(password), "System Administrator"); ⟫ يجبر على تغييرها.
+}
+#### end
+#### from=@@ تسجيل الدخول |
+#### to=module.exports = { login, logout, requireUser, requireRole };
+@@ تسجيل الدخول | المصادقة | جلسات محفوظة ببصمة، وقفل مؤقت، وحماية من كشف أسماء المستخدمين.
+const crypto = require("node:crypto"); ⟫ أدوات التشفير.
+const { db, hashPassword } = require("./db"); ⟫ نستورد من ملفنا.
+
+const HOUR = 3600000; ⟫ الساعة بالميلي ثانية.
+const SESSION_LIFE = 8 * HOUR; ⟫ عمر الجلسة 8 ساعات.
+const LOCK_TIME = 5 * 60000; ⟫ مدة القفل 5 دقائق.
+const failures = new Map(); ⟫ يعد المحاولات الخاطئة.
+const decoy = hashPassword("decoy-password-not-used"); ⟫ يوحد زمن الرد للمستخدم غير الموجود.
+const digest = (token) => crypto.createHash("sha256").update(token).digest("hex"); ⟫ بصمة مفتاح الجلسة.
+
+function noteFailure(username) { ⟫ يسجل محاولة خاطئة.
+  if (failures.size > 5000) { ⟫ نمنع امتلاء الذاكرة.
+    failures.clear(); ⟫ نفرغ العداد.
+  }
+  const entry = failures.get(username) || { count: 0, until: 0 }; ⟫ القيمة الحالية أو البداية.
+  entry.count = entry.count + 1; ⟫ نزيد العداد.
+  if (entry.count >= 5) { ⟫ بعد خمس محاولات.
+    entry.until = Date.now() + LOCK_TIME; ⟫ نقفل مؤقتًا.
+    entry.count = 0; ⟫ ونصفر العداد.
+  }
+  failures.set(username, entry); ⟫ نحفظ.
+}
+
+function passwordMatches(password, stored) { ⟫ يقارن كلمة المرور بالبصمة.
+  const salt = stored.split(":")[0]; ⟫ نستخرج الملح.
+  const given = Buffer.from(hashPassword(password, salt)); ⟫ بصمة ما كتبه المستخدم.
+  return crypto.timingSafeEqual(given, Buffer.from(stored)); ⟫ مقارنة آمنة ضد هجمات التوقيت.
+}
+
+function startSession(username) { ⟫ ينشئ جلسة جديدة.
+  const token = crypto.randomBytes(32).toString("hex"); ⟫ مفتاح عشوائي.
+  db.prepare("INSERT INTO sessions (token_hash, username, expires_at) VALUES (?, ?, ?)").run(digest(token), username, Date.now() + SESSION_LIFE); ⟫ نحفظ البصمة فقط.
+  return token; ⟫ المفتاح يذهب للمستخدم مرة واحدة.
+}
+
+function login(username, password) { ⟫ دالة تسجيل الدخول.
+  const entry = failures.get(username); ⟫ هل عليه قفل؟
+  if (entry && entry.until > Date.now()) { ⟫ القفل ما زال ساريًا.
+    return { locked: true }; ⟫ نرفض بدون فحص.
+  }
+  const user = db.prepare("SELECT * FROM users WHERE username = ? AND active = 1").get(username); ⟫ الحسابات المفعلة فقط.
+  if (!passwordMatches(password, user ? user.password : decoy) || !user) { ⟫ نفس الزمن في الحالتين.
+    noteFailure(username); ⟫ نعدها.
+    return null; ⟫ نرفض الدخول.
+  }
+  failures.delete(username); ⟫ نمسح العداد عند النجاح.
+  return { token: startSession(username), username, fullName: user.full_name, role: user.role, station: user.station, mustChange: user.must_change === 1 }; ⟫ بيانات الجلسة.
+}
+
+@@ الصلاحيات | Middleware والأدوار | كل طلب يفحص الجلسة والحساب من قاعدة البيانات.
+function readToken(req) { ⟫ يستخرج المفتاح من الترويسة.
+  return (req.headers.authorization || "").replace("Bearer ", ""); ⟫ نحذف كلمة Bearer.
+}
+
+function logout(req) { ⟫ ينهي الجلسة.
+  db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(digest(readToken(req))); ⟫ نمسحها من القاعدة.
+}
+
+function findUser(req) { ⟫ يجلب صاحب الجلسة.
+  return db.prepare(`SELECT users.* FROM sessions JOIN users ON users.username = sessions.username
+    WHERE token_hash = ? AND expires_at > ? AND active = 1`).get(digest(readToken(req)), Date.now()); ⟫ إيقاف الحساب يسري فورًا.
+}
+
+function attach(req, user) { ⟫ يرفق المستخدم بالطلب.
+  req.user = { username: user.username, fullName: user.full_name, role: user.role, station: user.station, mustChange: user.must_change === 1 }; ⟫ بدون كلمة المرور.
+}
+
+function requireSession(req, res, next) { ⟫ يكفي أن يكون مسجلًا.
+  const user = findUser(req); ⟫ نبحث عنه.
+  if (!user) { ⟫ غير موجود أو منتهية.
+    return res.status(401).json({ error: "Please sign in" }); ⟫ 401 تعني غير مسجل دخول.
+  }
+  attach(req, user); ⟫ نرفقه.
+  next(); ⟫ نكمل.
+}
+
+function requireUser(req, res, next) { ⟫ مسجل وكلمة مروره سارية.
+  requireSession(req, res, () => { ⟫ نستخدم الفحص السابق.
+    if (req.user.mustChange) { ⟫ يجب تغيير كلمة المرور أولًا.
+      return res.status(403).json({ error: "Change your password first" }); ⟫ 403.
+    }
+    next(); ⟫ نكمل.
+  });
+}
+
+function requireRole(...roles) { ⟫ `...` يستقبل عدة أدوار.
+  return (req, res, next) => { ⟫ الدالة الداخلية.
+    if (!roles.includes(req.user.role)) { ⟫ هل دوره مناسب؟
+      return res.status(403).json({ error: "Not allowed for your role" }); ⟫ 403 تعني ممنوع.
+    }
+    next(); ⟫ مسموح.
+  };
+}
+
+function setPassword(username, password, mustChange) { ⟫ يحفظ كلمة مرور وينهي الجلسات.
+  db.prepare("UPDATE users SET password = ?, must_change = ? WHERE username = ?").run(hashPassword(password), mustChange, username); ⟫ البصمة الجديدة.
+  db.prepare("DELETE FROM sessions WHERE username = ?").run(username); ⟫ كل الأجهزة تخرج.
+}
+
+function changePassword(username, current, next) { ⟫ يغير كلمة المرور.
+  const user = db.prepare("SELECT password FROM users WHERE username = ?").get(username); ⟫ البصمة الحالية.
+  if (!passwordMatches(current, user.password)) { ⟫ الحالية خطأ.
+    return "Current password is wrong"; ⟫ رسالة الخطأ.
+  }
+  if (next.length < 12 || next === current) { ⟫ سياسة كلمة المرور.
+    return "New password needs 12 characters and must be different"; ⟫ رسالة الخطأ.
+  }
+  setPassword(username, next, 0); ⟫ نحفظ الجديدة.
+  return null; ⟫ لا يوجد خطأ.
+}
+
+setInterval(() => { ⟫ تنظيف دوري.
+  db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(Date.now()); ⟫ نحذف الجلسات المنتهية.
+}, HOUR).unref(); ⟫ `unref` لا يمنع إيقاف البرنامج.
+
+module.exports = { login, logout, requireUser, requireSession, requireRole, changePassword, setPassword }; ⟫ نتيح الدوال.
+#### end
+#### from=const express = require("express");
+const express = require("express"); ⟫ نستورد Express.
+const path = require("node:path"); ⟫ أدوات المسارات.
+const fs = require("node:fs"); ⟫ أدوات الملفات.
+#### end
+#### from=const { db } = require("./db");
+const { db, hashPassword } = require("./db"); ⟫ قاعدة البيانات وبصمة كلمة المرور.
+#### end
+#### from=const { login, logout, requireUser, requireRole } = require("./auth");
+const { login, logout, requireUser, requireSession, requireRole, changePassword, setPassword } = require("./auth"); ⟫ دوال الدخول والصلاحيات.
+#### end
+#### from=app.disable("x-powered-by");
+app.disable("x-powered-by"); ⟫ لا نكشف نوع الخادم.
+if (process.env.TRUST_PROXY === "true") { ⟫ عند العمل خلف بوابة HTTPS.
+  app.set("trust proxy", 1); ⟫ نقرأ عنوان المستخدم الصحيح.
+}
+
+app.use((req, res, next) => { ⟫ ترويسات الأمان.
+  res.set("X-Content-Type-Options", "nosniff"); ⟫ يمنع تخمين نوع الملف.
+  res.set("Referrer-Policy", "no-referrer"); ⟫ لا يرسل الرابط لمواقع أخرى.
+  res.set("Cache-Control", "no-store"); ⟫ لا يحفظ البيانات في المتصفح.
+  if (process.env.ALLOW_FRAME !== "true") { ⟫ خارج التدريب.
+    res.set("X-Frame-Options", "DENY"); ⟫ يمنع تضمين الصفحة.
+    res.set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'"); ⟫ يقيد مصادر الصفحة.
+  }
+  next(); ⟫ نكمل.
+});
+
+app.use((req, res, next) => { ⟫ سجل الطلبات والتدقيق.
+  const started = Date.now(); ⟫ وقت البداية.
+  res.on("finish", () => { ⟫ بعد إرسال الرد.
+    if (req.path.startsWith("/api/")) { ⟫ طلبات الـ API.
+      console.log(new Date().toISOString(), req.method, req.path, res.statusCode, Date.now() - started + "ms", req.user ? req.user.username : "-"); ⟫ سطر في السجل.
+    }
+    if (req.method !== "GET" && req.user && res.statusCode < 400) { ⟫ كل تغيير ناجح.
+      try { ⟫ لا نوقف الخادم بسبب السجل.
+        db.prepare("INSERT INTO audit_log (actor, action, ip, at) VALUES (?, ?, ?, ?)").run(req.user.username, req.method + " " + req.path, req.ip || "-", Date.now()); ⟫ نوثق العملية.
+      } catch (error) { ⟫ إذا فشل التوثيق.
+        console.error("Audit failed", error.message); ⟫ نطبع المشكلة.
+      }
+    }
+  });
+  next(); ⟫ نكمل.
+});
+#### end
+#### from=app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, "public"))); ⟫ يقدم ملفات الواجهة من مسار ثابت.
+#### end
+#### from=  db.exec("BEGIN"); ⟫ بداية المعاملة.
+  db.exec("BEGIN IMMEDIATE"); ⟫ يحجز الكتابة من بداية المعاملة.
+#### end
+#### from=function positiveInteger(value) {
+#### to=  return Number.isInteger(number) && number > 0 ? number : null;
+function positiveInteger(value) { ⟫ يتحقق من رقم صحيح موجب.
+  if (typeof value !== "number" && typeof value !== "string") { ⟫ نرفض المصفوفات والكائنات.
+    return null; ⟫ قيمة غير صالحة.
+  }
+  const number = Number(value); ⟫ نحوله لرقم.
+  return Number.isInteger(number) && number > 0 && number <= 1000000 ? number : null; ⟫ بحد أعلى منطقي.
+#### end
+#### from=const stations = ["RUH", "JED", "DMM"];
+const stations = (process.env.STATIONS || "RUH,JED,DMM").split(",").map((name) => name.trim()); ⟫ المحطات من الإعدادات.
+#### end
+#### from=function partRows() {
+function inStation(req, station) { ⟫ هل هذه محطته؟
+  return req.user.role === "admin" || req.user.station === station; ⟫ المدير لكل المحطات.
+}
+
+const loginHits = new Map(); ⟫ يعد محاولات الدخول لكل عنوان.
+
+function tooManyLogins(ip) { ⟫ حد لمحاولات الدخول.
+  const now = Date.now(); ⟫ الوقت الحالي.
+  const hit = loginHits.get(ip); ⟫ سجل هذا العنوان.
+  if (!hit || hit.reset < now) { ⟫ نافذة جديدة.
+    if (loginHits.size > 5000) { ⟫ نمنع امتلاء الذاكرة.
+      loginHits.clear(); ⟫ نفرغ العداد.
+    }
+    loginHits.set(ip, { count: 1, reset: now + 60000 }); ⟫ دقيقة واحدة.
+    return false; ⟫ مسموح.
+  }
+  hit.count = hit.count + 1; ⟫ نزيد.
+  return hit.count > 30; ⟫ 30 محاولة في الدقيقة كحد.
+}
+
+function partRows() { ⟫ كل القطع مع أرقام مخزونها.
+#### end
+#### from=  const username = text(req.body?.username, 40);
+  if (tooManyLogins(req.ip)) { ⟫ حماية من التخمين الآلي.
+    return res.status(429).json({ error: "Too many attempts. Try again in a minute." }); ⟫ 429.
+  }
+  const username = text(req.body?.username, 40); ⟫ نقرأ بأمان.
+#### end
+#### from=app.post("/api/logout", requireUser, (req, res) => {
+app.post("/api/change-password", requireSession, (req, res) => { ⟫ تغيير كلمة المرور.
+  const problem = changePassword(req.user.username, text(req.body?.current, 200), text(req.body?.next, 200)); ⟫ نحاول التغيير.
+  if (problem) { ⟫ إذا رجع خطأ.
+    return res.status(400).json({ error: problem }); ⟫ 400.
+  }
+  res.json({ ok: true }); ⟫ نجحت وعلى المستخدم الدخول من جديد.
+});
+
+app.post("/api/logout", requireSession, (req, res) => { ⟫ تسجيل الخروج.
+#### end
+#### from=    ORDER BY CASE requests.priority WHEN
+    ORDER BY CASE requests.priority WHEN 'AOG' THEN 0 WHEN 'Urgent' THEN 1 ELSE 2 END, requests.opened_at DESC LIMIT 300 ⟫ الطائرات المتوقفة أولًا، و300 كحد أقصى.
+#### end
+#### from=  if (step.next === "Approved") { ⟫ الاعتماد يحجز الكمية.
+  if (step.next === "Issued" && !inStation(req, item.station)) { ⟫ الصرف من المحطة نفسها.
+    return res.status(403).json({ error: "This request belongs to station " + item.station }); ⟫ 403.
+  }
+  if (step.next === "Approved") { ⟫ الاعتماد يحجز الكمية.
+#### end
+#### from=  if (!reason) { ⟫ السبب إلزامي.
+  if (item.requested_by === req.user.username) { ⟫ فصل المهام.
+    return res.status(403).json({ error: "You cannot process your own request" }); ⟫ 403.
+  }
+  if (!reason) { ⟫ السبب إلزامي.
+#### end
+#### from=  const remaining = order.quantity - order.received;
+  if (!inStation(req, station)) { ⟫ يستلم في محطته فقط.
+    return res.status(403).json({ error: "You can only receive at your station" }); ⟫ 403.
+  }
+  const remaining = order.quantity - order.received; ⟫ المتبقي من الأمر.
+#### end
+#### from=  const reference = "TRANSFER "
+  if (!inStation(req, lot.station)) { ⟫ ينقل من محطته فقط.
+    return res.status(403).json({ error: "This lot belongs to station " + lot.station }); ⟫ 403.
+  }
+  const reference = "TRANSFER " + lot.station + " to " + station + " / " + lot.lot_number; ⟫ مرجع الحركة.
+#### end
+#### from=  if (!lot || !Number.isInteger(counted) || counted < 0) {
+  if (!lot || !Number.isInteger(counted) || counted < 0 || counted > 1000000) { ⟫ فحص القيم.
+#### end
+#### from=  const difference = counted - lot.quantity;
+  if (!inStation(req, lot.station)) { ⟫ يجرد محطته فقط.
+    return res.status(403).json({ error: "This lot belongs to station " + lot.station }); ⟫ 403.
+  }
+  const difference = counted - lot.quantity; ⟫ الفرق.
+#### end
+#### from=  const safe = String(value).replace(/^[=+\-@]/, "'$&");
+  const safe = String(value).replace(/^\s*[=+\-@\t\r]/, "'$&"); ⟫ يمنع تنفيذ معادلات في Excel.
+#### end
+#### from=app.get("/api/export.csv", requireUser, (req, res) => {
+app.get("/api/export.csv", requireUser, requireRole("supervisor", "storekeeper", "admin"), (req, res) => { ⟫ التصدير لأدوار محددة.
+#### end
+#### from=@@ إقفال الخادم |
+@@ إدارة النظام | لوحة المدير | المستخدمون والقطع والأرصدة الافتتاحية وسجل التدقيق. | GET /api/health ;; POST /api/login {"username":"tech","password":"demo1234"} ;; GET /api/admin/users
+const admin = requireRole("admin"); ⟫ اختصار لصلاحية المدير.
+const roles = ["technician", "supervisor", "storekeeper", "admin"]; ⟫ الأدوار المتاحة.
+
+app.get("/api/health", (req, res) => { ⟫ فحص جاهزية النظام.
+  db.prepare("SELECT 1").get(); ⟫ نتأكد أن القاعدة تعمل.
+  res.json({ status: "ok" }); ⟫ بدون بيانات حساسة.
+});
+
+app.get("/api/admin/users", requireUser, admin, (req, res) => { ⟫ قائمة المستخدمين.
+  res.json(db.prepare("SELECT username, full_name, role, station, active, must_change FROM users ORDER BY username").all()); ⟫ بدون كلمات المرور.
+});
+
+app.post("/api/admin/users", requireUser, admin, (req, res) => { ⟫ إضافة مستخدم.
+  const username = text(req.body?.username, 40).toLowerCase(); ⟫ اسم الدخول.
+  const fullName = text(req.body?.fullName, 80); ⟫ الاسم الكامل.
+  const password = text(req.body?.password, 200); ⟫ كلمة مرور مؤقتة.
+  const { role, station } = req.body ?? {}; ⟫ الدور والمحطة.
+  const validStation = stations.includes(station) || (role === "admin" && station === "ALL"); ⟫ المحطة صحيحة؟
+  if (!/^[a-z0-9._-]{3,40}$/.test(username) || !fullName || !roles.includes(role) || !validStation || password.length < 12) { ⟫ فحص الحقول.
+    return res.status(400).json({ error: "Check the username, name, role, station and a 12 character password" }); ⟫ 400.
+  }
+  if (db.prepare("SELECT 1 FROM users WHERE username = ?").get(username)) { ⟫ اسم مكرر.
+    return res.status(409).json({ error: "That username already exists" }); ⟫ 409.
+  }
+  db.prepare("INSERT INTO users (username, password, full_name, role, station, must_change) VALUES (?, ?, ?, ?, ?, 1)").run(username, hashPassword(password), fullName, role, station); ⟫ يغيرها عند أول دخول.
+  res.status(201).json({ username }); ⟫ 201.
+});
+
+app.post("/api/admin/users/:username/active", requireUser, admin, (req, res) => { ⟫ إيقاف أو تفعيل حساب.
+  if (req.params.username === req.user.username) { ⟫ حماية من إغلاق المدير لنفسه.
+    return res.status(409).json({ error: "You cannot change your own account" }); ⟫ 409.
+  }
+  const active = req.body?.active === true ? 1 : 0; ⟫ القيمة الجديدة.
+  const result = db.prepare("UPDATE users SET active = ? WHERE username = ?").run(active, req.params.username); ⟫ نحدث.
+  if (result.changes === 0) { ⟫ غير موجود.
+    return res.status(404).json({ error: "User not found" }); ⟫ 404.
+  }
+  db.prepare("DELETE FROM sessions WHERE username = ?").run(req.params.username); ⟫ يخرج من كل الأجهزة.
+  res.json({ active: active === 1 }); ⟫ الرد.
+});
+
+app.post("/api/admin/users/:username/password", requireUser, admin, (req, res) => { ⟫ إعادة تعيين كلمة المرور.
+  const password = text(req.body?.password, 200); ⟫ كلمة مؤقتة.
+  if (password.length < 12 || !db.prepare("SELECT 1 FROM users WHERE username = ?").get(req.params.username)) { ⟫ فحص.
+    return res.status(400).json({ error: "Check the user and a 12 character password" }); ⟫ 400.
+  }
+  setPassword(req.params.username, password, 1); ⟫ يغيرها عند الدخول.
+  res.json({ ok: true }); ⟫ الرد.
+});
+
+app.post("/api/admin/parts", requireUser, admin, (req, res) => { ⟫ تعريف قطعة جديدة.
+  const body = req.body ?? {}; ⟫ البيانات.
+  const number = text(body.number, 40); ⟫ رقم القطعة.
+  const values = [text(body.name, 120), text(body.ata, 10), text(body.unit, 10), text(body.condition, 30)]; ⟫ النصوص.
+  const minimum = Number(body.minimum); ⟫ حد الطلب.
+  const unitCost = positiveInteger(body.unitCost); ⟫ التكلفة.
+  const supplier = text(body.supplier, 80); ⟫ المورد.
+  const leadDays = positiveInteger(body.leadDays); ⟫ مدة التوريد.
+  if (!number || values.includes("") || !Number.isInteger(minimum) || minimum < 0 || !unitCost || !supplier || !leadDays) { ⟫ فحص الحقول.
+    return res.status(400).json({ error: "All part fields are required" }); ⟫ 400.
+  }
+  if (db.prepare("SELECT 1 FROM parts WHERE number = ?").get(number)) { ⟫ رقم مكرر.
+    return res.status(409).json({ error: "That part number already exists" }); ⟫ 409.
+  }
+  const result = db.prepare("INSERT INTO parts (number, name, ata, unit, condition, minimum, unit_cost, supplier, lead_days) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(number, ...values, minimum, unitCost, supplier, leadDays); ⟫ نحفظ.
+  res.status(201).json({ id: Number(result.lastInsertRowid) }); ⟫ 201.
+});
+
+app.post("/api/admin/opening-lots", requireUser, admin, (req, res) => { ⟫ الرصيد الافتتاحي عند بدء النظام.
+  const body = req.body ?? {}; ⟫ البيانات.
+  const partId = positiveInteger(body.partId); ⟫ القطعة.
+  const quantity = positiveInteger(body.quantity); ⟫ الكمية.
+  const lotNumber = text(body.lotNumber, 30); ⟫ الدفعة.
+  const certificate = text(body.certificate, 60); ⟫ الشهادة.
+  const bin = text(body.bin, 20); ⟫ الرف.
+  const days = body.expiresInDays ? positiveInteger(body.expiresInDays) : null; ⟫ الصلاحية.
+  if (!partId || !quantity || !lotNumber || !certificate || !bin || !stations.includes(body.station) || (body.expiresInDays && !days)) { ⟫ فحص.
+    return res.status(400).json({ error: "Part, quantity, lot, certificate, station and bin are required" }); ⟫ 400.
+  }
+  if (!db.prepare("SELECT 1 FROM parts WHERE id = ?").get(partId)) { ⟫ القطعة موجودة؟
+    return res.status(404).json({ error: "Part not found" }); ⟫ 404.
+  }
+  const now = Date.now(); ⟫ الوقت الحالي.
+  transaction(() => { ⟫ الدفعة والحركة معًا.
+    db.prepare("INSERT INTO lots (part_id, lot_number, certificate, station, bin, quantity, received_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(partId, lotNumber, certificate, body.station, bin, quantity, now, days ? now + days * DAY : null); ⟫ دفعة.
+    moveStock(partId, quantity, "OPENING BALANCE / " + lotNumber, req.user.fullName); ⟫ حركة موثقة.
+  });
+  res.status(201).json({ ok: true }); ⟫ 201.
+});
+
+app.get("/api/audit", requireUser, requireRole("admin", "supervisor"), (req, res) => { ⟫ سجل التدقيق.
+  res.json(db.prepare("SELECT actor, action, ip, at FROM audit_log ORDER BY id DESC LIMIT 200").all()); ⟫ آخر 200 عملية.
+});
+
+const backupDir = path.join(process.env.DATA_DIR || __dirname, "backups"); ⟫ مجلد النسخ الاحتياطية.
+
+function backup() { ⟫ نسخة كاملة وآمنة أثناء التشغيل.
+  fs.mkdirSync(backupDir, { recursive: true }); ⟫ ننشئ المجلد.
+  const name = "parts-desk-" + new Date().toISOString().replace(/[:.]/g, "-") + ".db"; ⟫ اسم بالتاريخ.
+  db.prepare("VACUUM INTO ?").run(path.join(backupDir, name)); ⟫ ينسخ القاعدة.
+  const files = fs.readdirSync(backupDir).filter((file) => file.endsWith(".db")).sort(); ⟫ النسخ بالترتيب.
+  files.slice(0, -14).forEach((file) => fs.rmSync(path.join(backupDir, file))); ⟫ نبقي آخر 14 نسخة.
+  return name; ⟫ اسم النسخة.
+}
+
+setInterval(() => { ⟫ نسخة كل يوم.
+  try {
+    console.log("Backup created", backup()); ⟫ ننشئها ونسجل اسمها.
+  } catch (error) {
+    console.error("Backup failed", error.message); ⟫ نطبع المشكلة.
+  }
+}, 24 * HOUR).unref(); ⟫ لا يمنع إيقاف البرنامج.
+
+app.post("/api/admin/backup", requireUser, admin, (req, res) => { ⟫ نسخة يدوية.
+  res.status(201).json({ file: backup() }); ⟫ اسم الملف.
+});
+
+app.use("/api", (req, res) => { ⟫ أي مسار غير معروف.
+  res.status(404).json({ error: "Not found" }); ⟫ 404 بصيغة JSON.
+});
+
+@@ إقفال الخادم | معالجة الأخطاء | آخر سطور الخادم: أخطاء واضحة وإيقاف آمن. | GET /api/health
+#### end
+#### from=app.listen(4000, "127.0.0.1", () => {
+#### to=  console.log("Parts Desk running on http://localhost:4000");
+#### plus=1
+const port = Number(process.env.PORT) || 4000; ⟫ المنفذ من الإعدادات.
+const host = process.env.HOST || "127.0.0.1"; ⟫ العنوان، وخارجيًا عبر بوابة HTTPS فقط.
+const server = app.listen(port, host, () => { ⟫ يبدأ الاستقبال.
+  console.log("Parts Desk running on http://" + host + ":" + port); ⟫ رسالة في الطرفية.
+});
+
+function shutdown() { ⟫ إيقاف آمن.
+  server.close(() => { ⟫ ينهي الطلبات الجارية.
+    db.close(); ⟫ يغلق القاعدة.
+    process.exit(0); ⟫ يخرج.
+  });
+}
+
+process.on("SIGTERM", shutdown); ⟫ عند طلب الإيقاف من النظام.
+process.on("SIGINT", shutdown); ⟫ عند Ctrl + C.
+#### end
+#### from=    <span id="who"></span>
+    <select id="lang" aria-label="Language"> ⟫ خانة اللغة مثل موقع الشركة.
+      <option value="en">English</option>
+      <option value="ar">العربية</option>
+    </select>
+    <span id="who"></span> ⟫ اسم المستخدم ودوره.
+#### end
+#### from=  <main id="app" hidden>
+  <form id="changePassword" class="card" hidden> ⟫ يظهر عند إجبار تغيير كلمة المرور.
+    <h2>Set a new password</h2>
+    <input id="currentPassword" type="password" placeholder="Current password" autocomplete="current-password">
+    <input id="newPassword" type="password" placeholder="New password, 12 or more characters" autocomplete="new-password">
+    <button type="submit">Save password</button>
+  </form>
+
+  <main id="app" hidden> ⟫ يظهر بعد تسجيل الدخول.
+#### end
+#### from=      <button type="button" data-view="viewReports">Reports</button>
+      <button type="button" data-view="viewReports">Reports</button>
+      <button type="button" data-view="viewAdmin" id="adminTab" hidden>Admin</button> ⟫ للمدير فقط.
+#### end
+#### from=    <h2>Requests</h2>
+    <h2>Requests</h2>
+    <p id="limitNote" class="training" hidden>Showing the first 300 requests. Use the filters to narrow the list.</p> ⟫ تنبيه عند الوصول للحد.
+#### end
+#### from=      <div class="scroll"><table><thead><tr><th>Part</th><th>Description</th><th>Used</th><th>Value SAR</th></tr></thead><tbody id="topRows"></tbody></table></div>
+#### plus=1
+      <div class="scroll"><table><thead><tr><th>Part</th><th>Description</th><th>Used</th><th>Value SAR</th></tr></thead><tbody id="topRows"></tbody></table></div>
+    </section>
+
+    <section id="viewAdmin" class="view" hidden> ⟫ قسم المدير.
+      <h2>Users</h2>
+      <form id="newUser" class="add"> ⟫ إضافة مستخدم.
+        <input id="nuUsername" placeholder="Username" autocomplete="off">
+        <input id="nuName" placeholder="Full name" autocomplete="off">
+        <select id="nuRole" aria-label="Role"><option>technician</option><option>supervisor</option><option>storekeeper</option><option>admin</option></select>
+        <input id="nuStation" placeholder="Station" autocomplete="off">
+        <input id="nuPassword" type="password" placeholder="Temporary password" autocomplete="new-password">
+        <button type="submit">Add user</button>
+      </form>
+      <div class="scroll"><table><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Station</th><th>Status</th><th></th></tr></thead><tbody id="userRows"></tbody></table></div>
+      <h2>New part</h2>
+      <form id="newPart" class="add"> ⟫ تعريف قطعة.
+        <input id="npNumber" placeholder="Part number" autocomplete="off">
+        <input id="npName" placeholder="Description" autocomplete="off">
+        <input id="npAta" placeholder="ATA" autocomplete="off">
+        <input id="npUnit" placeholder="Unit" autocomplete="off">
+        <input id="npCondition" placeholder="Condition" autocomplete="off">
+        <input id="npMinimum" type="number" min="0" placeholder="Minimum">
+        <input id="npCost" type="number" min="1" placeholder="Unit cost SAR">
+        <input id="npSupplier" placeholder="Supplier" autocomplete="off">
+        <input id="npLead" type="number" min="1" placeholder="Lead days">
+        <button type="submit">Add part</button>
+      </form>
+      <h2>Opening stock</h2>
+      <form id="openingLot" class="add"> ⟫ الأرصدة الافتتاحية.
+        <select id="olPart" aria-label="Part"></select>
+        <input id="olQuantity" type="number" min="1" placeholder="Quantity">
+        <input id="olLot" placeholder="Lot number" autocomplete="off">
+        <input id="olCertificate" placeholder="Certificate" autocomplete="off">
+        <input id="olStation" placeholder="Station" autocomplete="off">
+        <input id="olBin" placeholder="Bin" autocomplete="off">
+        <input id="olDays" type="number" min="1" placeholder="Shelf life days (optional)">
+        <button type="submit">Add stock</button>
+      </form>
+      <h2>Backup</h2>
+      <button id="backupNow" type="button">Create backup now</button>
+      <h2>Audit trail</h2>
+      <div class="scroll"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Address</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+    </section>
+#### end
+#### from=  <script src="app.js"></script>
+  <script src="i18n.js"></script> ⟫ ملف الترجمة الجاهز.
+  <script src="app.js"></script> ⟫ ملف الواجهة.
+#### end
+#### from=.top {
+.top {
+  flex-wrap: wrap; ⟫ تنزل العناصر لسطر جديد في الشاشات الضيقة.
+#### end
+#### from=  text-align: left;
+  text-align: start; ⟫ `start` تناسب العربي والإنجليزي.
+#### end
+#### from=  margin-left: 26px;
+  margin-inline-start: 26px; ⟫ تتبدل مع اتجاه اللغة.
+#### end
+#### from=  padding-left: 26px;
+  padding-inline-start: 26px; ⟫ تتبدل مع اتجاه اللغة.
+#### end
+#### from=  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line); ⟫ خط يفصل الاسم عن اسم النظام.
+#### end
+#### from=  margin-right: 4px;
+  margin-inline-end: 4px; ⟫ تتبدل مع اتجاه اللغة.
+#### end
+#### from=  return new Date(time).toISOString().slice(0, 16).replace("T", " ");
+  const local = new Date(time - new Date(time).getTimezoneOffset() * 60000); ⟫ نحول لتوقيت الجهاز.
+  return local.toISOString().slice(0, 16).replace("T", " "); ⟫ السنة والشهر واليوم والوقت.
+#### end
+#### from=  if (!response.ok) { ⟫ هل الرد خطأ؟
+  if (response.status === 401 && session) { ⟫ انتهت الجلسة.
+    location.reload(); ⟫ نعود لشاشة الدخول.
+  }
+  if (!response.ok) { ⟫ هل الرد خطأ؟
+#### end
+#### from=    const canIssue = item.status === "Approved" && session.role === "storekeeper";
+    const canIssue = item.status === "Approved" && session.role === "storekeeper" && item.station === session.station; ⟫ من نفس المحطة.
+#### end
+#### from=    addButton(action, "History", () => showHistory(item));
+    addButton(action, "History", () => run(() => showHistory(item))); ⟫ سجل الطلب مع عرض الأخطاء.
+#### end
+#### from=    if (session.role === "storekeeper" && lot.status === "Available") {
+#### to=      addButton(action, "Count", () => countLot(lot));
+    if (session.role === "storekeeper" && lot.status === "Available") { ⟫ أدوات أمين المستودع.
+      addButton(action, "Hold", () => holdLot(lot)); ⟫ الحجز لأي محطة لأنه إجراء سلامة.
+      if (lot.station === session.station) { ⟫ النقل والجرد لمحطته.
+        addButton(action, "Transfer", () => transferLot(lot));
+        addButton(action, "Count", () => countLot(lot));
+      }
+#### end
+#### from=  drawRequests(requests);
+  drawRequests(requests);
+  $("limitNote").hidden = requests.length < 300; ⟫ تنبيه إذا وصلنا للحد.
+#### end
+#### from=  drawReports(report);
+  drawReports(report);
+  $("olPart").innerHTML = $("part").innerHTML; ⟫ نفس قائمة القطع.
+  if (session.role === "admin") { ⟫ بيانات المدير.
+    await drawAdmin(); ⟫ نرسمها.
+  }
+#### end
+#### from=async function refresh() {
+function drawAdmin() { ⟫ يرسم لوحة المدير.
+  return Promise.all([api("/api/admin/users"), api("/api/audit")]).then(([users, audit]) => { ⟫ نجلب المستخدمين والسجل.
+    $("userRows").textContent = ""; ⟫ نفرغ الجدول.
+    users.forEach((user) => { ⟫ لكل مستخدم.
+      const row = document.createElement("tr");
+      [user.username, user.full_name, user.role, user.station, user.active ? "Active" : "Disabled"].forEach((value) => cell(row, value));
+      const action = cell(row, "");
+      addButton(action, user.active ? "Disable" : "Enable", () => run(() => api("/api/admin/users/" + encodeURIComponent(user.username) + "/active", { method: "POST", body: { active: !user.active } })));
+      addButton(action, "Reset password", () => { ⟫ إعادة تعيين.
+        const password = prompt("Temporary password for " + user.username + " (12 or more characters)"); ⟫ الكلمة المؤقتة.
+        if (password) {
+          run(() => api("/api/admin/users/" + encodeURIComponent(user.username) + "/password", { method: "POST", body: { password } }));
+        }
+      });
+      $("userRows").append(row);
+    });
+    fillTable("auditRows", audit.map((entry) => [formatDate(entry.at), entry.actor, entry.action, entry.ip])); ⟫ سجل التدقيق.
+  });
+}
+
+async function refresh() { ⟫ يحدث الشاشة كلها.
+#### end
+#### from=    $("who").textContent = session.fullName
+#### to=    await run(async () => {}); ⟫ نحدث البيانات.
+    $("login").hidden = true; ⟫ نخفي الدخول.
+    if (session.mustChange) { ⟫ كلمة مؤقتة.
+      $("changePassword").hidden = false; ⟫ نطلب تغييرها.
+      return;
+    }
+    await enterApp(); ⟫ ندخل النظام.
+#### end
+#### from=$("login").addEventListener("submit", async (event) => {
+async function enterApp() { ⟫ يعرض النظام بعد الدخول.
+  $("who").textContent = session.fullName + " - " + session.role + " - " + session.station; ⟫ نعرض المستخدم.
+  $("app").hidden = false;
+  $("logout").hidden = false;
+  $("adminTab").hidden = session.role !== "admin"; ⟫ تبويب المدير.
+  $("export").hidden = session.role === "technician"; ⟫ التصدير لأدوار محددة.
+  await run(async () => {}); ⟫ نحدث البيانات.
+}
+
+$("login").addEventListener("submit", async (event) => { ⟫ عند تسجيل الدخول.
+#### end
+#### from=$("logout").addEventListener("click", async () => {
+$("changePassword").addEventListener("submit", async (event) => { ⟫ حفظ كلمة المرور.
+  event.preventDefault();
+  try {
+    await api("/api/change-password", { method: "POST", body: { current: $("currentPassword").value, next: $("newPassword").value } }); ⟫ نرسلها.
+    alert("Password changed. Please sign in again."); ⟫ كل الجلسات انتهت.
+    location.reload(); ⟫ نعود للدخول.
+  } catch (error) {
+    $("notice").textContent = error.message;
+  }
+});
+
+$("newUser").addEventListener("submit", (event) => { ⟫ إضافة مستخدم.
+  event.preventDefault();
+  run(async () => {
+    await api("/api/admin/users", { method: "POST", body: { username: $("nuUsername").value, fullName: $("nuName").value, role: $("nuRole").value, station: $("nuStation").value.trim().toUpperCase(), password: $("nuPassword").value } });
+    $("newUser").reset();
+  });
+});
+
+$("newPart").addEventListener("submit", (event) => { ⟫ إضافة قطعة.
+  event.preventDefault();
+  run(async () => {
+    await api("/api/admin/parts", { method: "POST", body: { number: $("npNumber").value, name: $("npName").value, ata: $("npAta").value, unit: $("npUnit").value, condition: $("npCondition").value, minimum: $("npMinimum").value, unitCost: $("npCost").value, supplier: $("npSupplier").value, leadDays: $("npLead").value } });
+    $("newPart").reset();
+  });
+});
+
+$("openingLot").addEventListener("submit", (event) => { ⟫ رصيد افتتاحي.
+  event.preventDefault();
+  run(async () => {
+    await api("/api/admin/opening-lots", { method: "POST", body: { partId: $("olPart").value, quantity: $("olQuantity").value, lotNumber: $("olLot").value, certificate: $("olCertificate").value, station: $("olStation").value.trim().toUpperCase(), bin: $("olBin").value, expiresInDays: $("olDays").value } });
+    $("openingLot").reset();
+  });
+});
+
+$("backupNow").addEventListener("click", () => run(async () => { ⟫ نسخة احتياطية.
+  const result = await api("/api/admin/backup", { method: "POST" }); ⟫ ننشئها.
+  alert("Backup created: " + result.file); ⟫ نعرض اسمها.
+}));
+
+$("logout").addEventListener("click", async () => { ⟫ تسجيل الخروج.
+#### end
+#### from=.training {
+[dir="rtl"] .brand strong {
+  letter-spacing: 0; ⟫ الحروف العربية متصلة فلا تحتاج مسافات.
+}
+
+.training {
+#### end
+#### from=  const partId = positiveInteger(req.body?.partId); ⟫ رقم القطعة.
+  if (!stations.includes(req.user.station)) { ⟫ الطلب لازم يتبع محطة حقيقية.
+    return res.status(403).json({ error: "Requests must come from a station account" }); ⟫ 403.
+  }
+  const partId = positiveInteger(req.body?.partId); ⟫ رقم القطعة.
+#### end
+#### from=      <option value="en">English</option>
+#### to=      <option value="ar">العربية</option>
+      <option value="en">EN</option> ⟫ الإنجليزية.
+      <option value="ar">AR</option> ⟫ العربية، وملف الترجمة يكتب اسمها الكامل.
+#### end
+#### from=  console.error(error); ⟫ نطبع الخطأ في الطرفية.
+#### to=  const code = error.status >= 400 && error.status < 500 ? error.status : 500;
+  const code = error.status >= 400 && error.status < 500 ? error.status : 500; ⟫ أخطاء الطلب الخاطئ تبقى 400.
+  if (code === 500) { ⟫ نطبع تفاصيل الأعطال الحقيقية فقط.
+    console.error(error); ⟫ في الطرفية وليس للمستخدم.
+  }
+#### end
+#### from=    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password"> ⟫ يخفي الحروف.
+    <label class="show"><input id="showPassword" type="checkbox"> Show password</label> ⟫ خيار يظهر كلمة المرور.
+#### end
+#### from=    <input id="newPassword" type="password"
+    <input id="newPassword" type="password" placeholder="New password, 12 or more characters" autocomplete="new-password">
+    <label class="show"><input id="showNew" type="checkbox"> Show password</label> ⟫ يظهر الكلمتين.
+#### end
+#### from=.training {
+.show {
+  display: flex; ⟫ الخانة والنص في سطر واحد.
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.show input {
+  flex: none; ⟫ الخانة بحجمها الطبيعي.
+}
+
+.training {
+#### end
+#### from=$("login").addEventListener("submit", async (event) => {
+$("showPassword").addEventListener("change", () => { ⟫ عند الضغط على إظهار كلمة المرور.
+  $("password").type = $("showPassword").checked ? "text" : "password"; ⟫ `text` تظهر الحروف.
+});
+
+$("showNew").addEventListener("change", () => { ⟫ نفس الفكرة لتغيير كلمة المرور.
+  const type = $("showNew").checked ? "text" : "password"; ⟫ النوع المطلوب.
+  $("currentPassword").type = type; ⟫ الكلمة الحالية.
+  $("newPassword").type = type; ⟫ الكلمة الجديدة.
+});
+
+$("login").addEventListener("submit", async (event) => { ⟫ عند تسجيل الدخول.
+#### end
+#### from=    $("password").value = ""; ⟫ لا نترك كلمة المرور في الحقل.
+    $("password").value = ""; ⟫ لا نترك كلمة المرور في الحقل.
+    $("password").type = "password"; ⟫ نرجعها مخفية.
+    $("showPassword").checked = false; ⟫ ونلغي الإظهار.
+#### end

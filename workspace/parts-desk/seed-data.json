@@ -1,0 +1,4409 @@
+{
+  "users": [
+    {
+      "username": "tech",
+      "fullName": "Salem Al-Otaibi",
+      "role": "technician",
+      "station": "RUH"
+    },
+    {
+      "username": "tech2",
+      "fullName": "Majed Al-Ghamdi",
+      "role": "technician",
+      "station": "JED"
+    },
+    {
+      "username": "tech3",
+      "fullName": "Nawaf Al-Dossari",
+      "role": "technician",
+      "station": "DMM"
+    },
+    {
+      "username": "super",
+      "fullName": "Khalid Al-Shehri",
+      "role": "supervisor",
+      "station": "RUH"
+    },
+    {
+      "username": "super2",
+      "fullName": "Reem Al-Qahtani",
+      "role": "supervisor",
+      "station": "JED"
+    },
+    {
+      "username": "store",
+      "fullName": "Turki Al-Mutairi",
+      "role": "storekeeper",
+      "station": "RUH"
+    },
+    {
+      "username": "store2",
+      "fullName": "Hind Al-Zahrani",
+      "role": "storekeeper",
+      "station": "JED"
+    },
+    {
+      "username": "store3",
+      "fullName": "Faisal Al-Anazi",
+      "role": "storekeeper",
+      "station": "DMM"
+    },
+    {
+      "username": "admin",
+      "fullName": "System Administrator",
+      "role": "admin",
+      "station": "ALL"
+    }
+  ],
+  "parts": [
+    {
+      "number": "TL29-4471-02",
+      "name": "Hydraulic pump seal kit",
+      "ata": "29",
+      "unit": "KIT",
+      "condition": "New",
+      "location": "RUH-A-12-03",
+      "stock": 18,
+      "minimum": 10,
+      "unitCost": 1840,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 21,
+      "expiresInDays": 410
+    },
+    {
+      "number": "TL29-1180-07",
+      "name": "Hydraulic filter element, 5 micron",
+      "ata": "29",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-A-12-07",
+      "stock": 26,
+      "minimum": 14,
+      "unitCost": 465,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 14,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL29-3302-11",
+      "name": "Pressure relief valve",
+      "ata": "29",
+      "unit": "EA",
+      "condition": "Overhauled",
+      "location": "JED-B-04-01",
+      "stock": 3,
+      "minimum": 2,
+      "unitCost": 12750,
+      "supplier": "Red Sea Technical Parts",
+      "leadDays": 45,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL29-9015-01",
+      "name": "Hydraulic fluid, phosphate ester, 1 gal",
+      "ata": "29",
+      "unit": "GAL",
+      "condition": "New",
+      "location": "RUH-H-01-02",
+      "stock": 38,
+      "minimum": 20,
+      "unitCost": 390,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 10,
+      "expiresInDays": 62
+    },
+    {
+      "number": "TL32-2240-05",
+      "name": "Main wheel brake assembly",
+      "ata": "32",
+      "unit": "EA",
+      "condition": "Overhauled",
+      "location": "RUH-C-02-01",
+      "stock": 4,
+      "minimum": 4,
+      "unitCost": 48600,
+      "supplier": "Red Sea Technical Parts",
+      "leadDays": 60,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL32-7718-03",
+      "name": "Nose landing gear tire 27x7.75",
+      "ata": "32",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-C-05-02",
+      "stock": 12,
+      "minimum": 8,
+      "unitCost": 2980,
+      "supplier": "Eastern Province Aero Logistics",
+      "leadDays": 30,
+      "expiresInDays": 540
+    },
+    {
+      "number": "TL32-7720-03",
+      "name": "Main landing gear tire H44.5x16.5",
+      "ata": "32",
+      "unit": "EA",
+      "condition": "New",
+      "location": "JED-C-05-04",
+      "stock": 7,
+      "minimum": 10,
+      "unitCost": 5450,
+      "supplier": "Eastern Province Aero Logistics",
+      "leadDays": 30,
+      "expiresInDays": 480
+    },
+    {
+      "number": "TL32-4406-09",
+      "name": "Shimmy damper seal set",
+      "ata": "32",
+      "unit": "SET",
+      "condition": "New",
+      "location": "DMM-A-08-02",
+      "stock": 9,
+      "minimum": 5,
+      "unitCost": 730,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 18,
+      "expiresInDays": 300
+    },
+    {
+      "number": "TL24-5512-01",
+      "name": "Main ship battery, 24V 40Ah",
+      "ata": "24",
+      "unit": "EA",
+      "condition": "Serviceable",
+      "location": "RUH-D-01-05",
+      "stock": 5,
+      "minimum": 3,
+      "unitCost": 16900,
+      "supplier": "Gulf Avionics Trading",
+      "leadDays": 35,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL24-1093-14",
+      "name": "Generator control relay",
+      "ata": "24",
+      "unit": "EA",
+      "condition": "New",
+      "location": "JED-D-03-03",
+      "stock": 2,
+      "minimum": 4,
+      "unitCost": 8350,
+      "supplier": "Gulf Avionics Trading",
+      "leadDays": 42,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL24-7004-22",
+      "name": "Circuit breaker, 15A",
+      "ata": "24",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-D-06-11",
+      "stock": 64,
+      "minimum": 25,
+      "unitCost": 210,
+      "supplier": "Gulf Avionics Trading",
+      "leadDays": 12,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL24-7004-25",
+      "name": "Circuit breaker, 25A",
+      "ata": "24",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-D-06-12",
+      "stock": 47,
+      "minimum": 25,
+      "unitCost": 235,
+      "supplier": "Gulf Avionics Trading",
+      "leadDays": 12,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL28-7710-06",
+      "name": "Fuel filter element",
+      "ata": "28",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-B-21-01",
+      "stock": 32,
+      "minimum": 12,
+      "unitCost": 620,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 16,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL28-2265-04",
+      "name": "Boost pump, fuel tank",
+      "ata": "28",
+      "unit": "EA",
+      "condition": "Overhauled",
+      "location": "DMM-B-02-01",
+      "stock": 2,
+      "minimum": 2,
+      "unitCost": 37400,
+      "supplier": "Red Sea Technical Parts",
+      "leadDays": 75,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL28-8841-10",
+      "name": "Fuel tank sealant, two-part kit",
+      "ata": "28",
+      "unit": "KIT",
+      "condition": "New",
+      "location": "RUH-H-03-06",
+      "stock": 15,
+      "minimum": 8,
+      "unitCost": 540,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 7,
+      "expiresInDays": 38
+    },
+    {
+      "number": "TL34-2093-12",
+      "name": "Antenna coaxial connector set",
+      "ata": "34",
+      "unit": "SET",
+      "condition": "New",
+      "location": "RUH-C-04-09",
+      "stock": 4,
+      "minimum": 6,
+      "unitCost": 980,
+      "supplier": "Gulf Avionics Trading",
+      "leadDays": 28,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL34-6120-02",
+      "name": "Pitot probe heater element",
+      "ata": "34",
+      "unit": "EA",
+      "condition": "New",
+      "location": "JED-D-07-02",
+      "stock": 6,
+      "minimum": 4,
+      "unitCost": 4210,
+      "supplier": "Gulf Avionics Trading",
+      "leadDays": 40,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL34-3307-08",
+      "name": "Static port gasket",
+      "ata": "34",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-C-04-14",
+      "stock": 58,
+      "minimum": 20,
+      "unitCost": 75,
+      "supplier": "Gulf Avionics Trading",
+      "leadDays": 10,
+      "expiresInDays": 720
+    },
+    {
+      "number": "TL36-1145-03",
+      "name": "Bleed air duct clamp",
+      "ata": "36",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-A-15-05",
+      "stock": 41,
+      "minimum": 20,
+      "unitCost": 310,
+      "supplier": "Red Sea Technical Parts",
+      "leadDays": 20,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL36-5560-01",
+      "name": "Pressure regulating valve",
+      "ata": "36",
+      "unit": "EA",
+      "condition": "Overhauled",
+      "location": "JED-B-06-02",
+      "stock": 1,
+      "minimum": 2,
+      "unitCost": 26300,
+      "supplier": "Red Sea Technical Parts",
+      "leadDays": 90,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL21-7002-05",
+      "name": "Cabin air filter, HEPA",
+      "ata": "21",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-A-18-01",
+      "stock": 22,
+      "minimum": 16,
+      "unitCost": 1125,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 15,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL21-3390-02",
+      "name": "Air cycle machine bearing kit",
+      "ata": "21",
+      "unit": "KIT",
+      "condition": "New",
+      "location": "DMM-A-11-03",
+      "stock": 5,
+      "minimum": 3,
+      "unitCost": 7680,
+      "supplier": "Red Sea Technical Parts",
+      "leadDays": 50,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL71-4128-16",
+      "name": "Engine mount bushing",
+      "ata": "71",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-E-02-04",
+      "stock": 16,
+      "minimum": 8,
+      "unitCost": 2340,
+      "supplier": "Red Sea Technical Parts",
+      "leadDays": 38,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL72-9033-07",
+      "name": "Igniter plug",
+      "ata": "72",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-E-05-02",
+      "stock": 13,
+      "minimum": 12,
+      "unitCost": 1985,
+      "supplier": "Red Sea Technical Parts",
+      "leadDays": 33,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL72-1620-04",
+      "name": "Oil filter, engine",
+      "ata": "72",
+      "unit": "EA",
+      "condition": "New",
+      "location": "JED-E-01-06",
+      "stock": 29,
+      "minimum": 18,
+      "unitCost": 445,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 14,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL79-9012-02",
+      "name": "Turbine engine oil, 1 qt",
+      "ata": "79",
+      "unit": "QT",
+      "condition": "New",
+      "location": "RUH-H-02-01",
+      "stock": 144,
+      "minimum": 96,
+      "unitCost": 58,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 9,
+      "expiresInDays": 74
+    },
+    {
+      "number": "TL79-4401-05",
+      "name": "Oil cooler O-ring set",
+      "ata": "79",
+      "unit": "SET",
+      "condition": "New",
+      "location": "DMM-A-08-11",
+      "stock": 21,
+      "minimum": 10,
+      "unitCost": 165,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 11,
+      "expiresInDays": 620
+    },
+    {
+      "number": "TL27-3381-09",
+      "name": "Flap actuator rod end",
+      "ata": "27",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-C-09-03",
+      "stock": 6,
+      "minimum": 4,
+      "unitCost": 6120,
+      "supplier": "Red Sea Technical Parts",
+      "leadDays": 55,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL27-5102-02",
+      "name": "Control cable, 3/16 in, 25 ft",
+      "ata": "27",
+      "unit": "EA",
+      "condition": "New",
+      "location": "JED-C-09-01",
+      "stock": 8,
+      "minimum": 5,
+      "unitCost": 1490,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 24,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL33-2204-11",
+      "name": "LED landing light",
+      "ata": "33",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-D-09-02",
+      "stock": 10,
+      "minimum": 6,
+      "unitCost": 3275,
+      "supplier": "Gulf Avionics Trading",
+      "leadDays": 22,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL33-6607-01",
+      "name": "Navigation light lens",
+      "ata": "33",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-D-09-05",
+      "stock": 17,
+      "minimum": 8,
+      "unitCost": 340,
+      "supplier": "Gulf Avionics Trading",
+      "leadDays": 18,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL51-0044-18",
+      "name": "Corrosion inhibiting primer, 1 L",
+      "ata": "51",
+      "unit": "L",
+      "condition": "New",
+      "location": "RUH-H-04-03",
+      "stock": 11,
+      "minimum": 8,
+      "unitCost": 268,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 6,
+      "expiresInDays": 29
+    },
+    {
+      "number": "TL20-3321-01",
+      "name": "Safety lockwire, 0.032 in, 1 lb",
+      "ata": "20",
+      "unit": "EA",
+      "condition": "New",
+      "location": "RUH-F-01-02",
+      "stock": 34,
+      "minimum": 15,
+      "unitCost": 142,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 5,
+      "expiresInDays": 0
+    },
+    {
+      "number": "TL20-7815-44",
+      "name": "Hex bolt, AN4 series, pack of 25",
+      "ata": "20",
+      "unit": "PK",
+      "condition": "New",
+      "location": "JED-F-02-08",
+      "stock": 52,
+      "minimum": 30,
+      "unitCost": 96,
+      "supplier": "Najd Aero Supply",
+      "leadDays": 5,
+      "expiresInDays": 0
+    },
+    {
+      "number": "GSE-1185-03",
+      "name": "Ground power cable, 28V DC",
+      "ata": "GSE",
+      "unit": "EA",
+      "condition": "Serviceable",
+      "location": "RUH-G-02-02",
+      "stock": 7,
+      "minimum": 3,
+      "unitCost": 4150,
+      "supplier": "Arabian Ground Equipment Co.",
+      "leadDays": 26,
+      "expiresInDays": 0
+    },
+    {
+      "number": "GSE-2240-01",
+      "name": "Universal tow bar head",
+      "ata": "GSE",
+      "unit": "EA",
+      "condition": "Serviceable",
+      "location": "JED-G-01-01",
+      "stock": 3,
+      "minimum": 2,
+      "unitCost": 8820,
+      "supplier": "Arabian Ground Equipment Co.",
+      "leadDays": 34,
+      "expiresInDays": 0
+    },
+    {
+      "number": "GSE-6052-07",
+      "name": "Hydraulic jack seal kit",
+      "ata": "GSE",
+      "unit": "KIT",
+      "condition": "New",
+      "location": "DMM-G-03-04",
+      "stock": 6,
+      "minimum": 4,
+      "unitCost": 640,
+      "supplier": "Arabian Ground Equipment Co.",
+      "leadDays": 20,
+      "expiresInDays": 355
+    }
+  ],
+  "lots": [
+    {
+      "part": "TL29-4471-02",
+      "lotNumber": "L26-3107",
+      "certificate": "Form 8130-3 / C9321",
+      "station": "RUH",
+      "bin": "A-12-03",
+      "quantity": 13,
+      "expiresInDays": 410,
+      "receivedDaysAgo": 40
+    },
+    {
+      "part": "TL29-4471-02",
+      "lotNumber": "L26-3114",
+      "certificate": "Form 8130-3 / C9342",
+      "station": "JED",
+      "bin": "A-12-03",
+      "quantity": 5,
+      "expiresInDays": 530,
+      "receivedDaysAgo": 12
+    },
+    {
+      "part": "TL29-1180-07",
+      "lotNumber": "L26-3121",
+      "certificate": "Form 8130-3 / C9363",
+      "station": "RUH",
+      "bin": "A-12-07",
+      "quantity": 19,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 43
+    },
+    {
+      "part": "TL29-1180-07",
+      "lotNumber": "L26-3128",
+      "certificate": "Form 8130-3 / C9384",
+      "station": "JED",
+      "bin": "A-12-07",
+      "quantity": 7,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 13
+    },
+    {
+      "part": "TL29-3302-11",
+      "lotNumber": "L26-3135",
+      "certificate": "Form 1 Release / C9405",
+      "station": "JED",
+      "bin": "B-04-01",
+      "quantity": 3,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 46
+    },
+    {
+      "part": "TL29-9015-01",
+      "lotNumber": "L26-3142",
+      "certificate": "Form 8130-3 / C9426",
+      "station": "RUH",
+      "bin": "H-01-02",
+      "quantity": 27,
+      "expiresInDays": 62,
+      "receivedDaysAgo": 49
+    },
+    {
+      "part": "TL29-9015-01",
+      "lotNumber": "L26-3149",
+      "certificate": "Form 8130-3 / C9447",
+      "station": "JED",
+      "bin": "H-01-02",
+      "quantity": 11,
+      "expiresInDays": 182,
+      "receivedDaysAgo": 15
+    },
+    {
+      "part": "TL32-2240-05",
+      "lotNumber": "L26-3156",
+      "certificate": "Form 1 Release / C9468",
+      "station": "RUH",
+      "bin": "C-02-01",
+      "quantity": 4,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 52
+    },
+    {
+      "part": "TL32-7718-03",
+      "lotNumber": "L26-3163",
+      "certificate": "Form 8130-3 / C9489",
+      "station": "RUH",
+      "bin": "C-05-02",
+      "quantity": 9,
+      "expiresInDays": 540,
+      "receivedDaysAgo": 55
+    },
+    {
+      "part": "TL32-7718-03",
+      "lotNumber": "L26-3170",
+      "certificate": "Form 8130-3 / C9510",
+      "station": "JED",
+      "bin": "C-05-02",
+      "quantity": 3,
+      "expiresInDays": 660,
+      "receivedDaysAgo": 17
+    },
+    {
+      "part": "TL32-7720-03",
+      "lotNumber": "L26-3177",
+      "certificate": "Form 8130-3 / C9531",
+      "station": "JED",
+      "bin": "C-05-04",
+      "quantity": 5,
+      "expiresInDays": 480,
+      "receivedDaysAgo": 58
+    },
+    {
+      "part": "TL32-7720-03",
+      "lotNumber": "L26-3184",
+      "certificate": "Form 8130-3 / C9552",
+      "station": "DMM",
+      "bin": "C-05-04",
+      "quantity": 2,
+      "expiresInDays": 600,
+      "receivedDaysAgo": 18
+    },
+    {
+      "part": "TL32-4406-09",
+      "lotNumber": "L26-3191",
+      "certificate": "Form 8130-3 / C9573",
+      "station": "DMM",
+      "bin": "A-08-02",
+      "quantity": 7,
+      "expiresInDays": 300,
+      "receivedDaysAgo": 61
+    },
+    {
+      "part": "TL32-4406-09",
+      "lotNumber": "L26-3198",
+      "certificate": "Form 8130-3 / C9594",
+      "station": "RUH",
+      "bin": "A-08-02",
+      "quantity": 2,
+      "expiresInDays": 420,
+      "receivedDaysAgo": 19
+    },
+    {
+      "part": "TL24-5512-01",
+      "lotNumber": "L26-3205",
+      "certificate": "CoC / C9615",
+      "station": "RUH",
+      "bin": "D-01-05",
+      "quantity": 5,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 64
+    },
+    {
+      "part": "TL24-1093-14",
+      "lotNumber": "L26-3212",
+      "certificate": "Form 8130-3 / C9636",
+      "station": "JED",
+      "bin": "D-03-03",
+      "quantity": 2,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 67
+    },
+    {
+      "part": "TL24-7004-22",
+      "lotNumber": "L26-3219",
+      "certificate": "Form 8130-3 / C9657",
+      "station": "RUH",
+      "bin": "D-06-11",
+      "quantity": 45,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 70
+    },
+    {
+      "part": "TL24-7004-22",
+      "lotNumber": "L26-3226",
+      "certificate": "Form 8130-3 / C9678",
+      "station": "JED",
+      "bin": "D-06-11",
+      "quantity": 19,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 22
+    },
+    {
+      "part": "TL24-7004-25",
+      "lotNumber": "L26-3233",
+      "certificate": "Form 8130-3 / C9699",
+      "station": "RUH",
+      "bin": "D-06-12",
+      "quantity": 33,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 73
+    },
+    {
+      "part": "TL24-7004-25",
+      "lotNumber": "L26-3240",
+      "certificate": "Form 8130-3 / C9720",
+      "station": "JED",
+      "bin": "D-06-12",
+      "quantity": 14,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 23
+    },
+    {
+      "part": "TL28-7710-06",
+      "lotNumber": "L26-3247",
+      "certificate": "Form 8130-3 / C9741",
+      "station": "RUH",
+      "bin": "B-21-01",
+      "quantity": 23,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 76
+    },
+    {
+      "part": "TL28-7710-06",
+      "lotNumber": "L26-3254",
+      "certificate": "Form 8130-3 / C9762",
+      "station": "JED",
+      "bin": "B-21-01",
+      "quantity": 9,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 24
+    },
+    {
+      "part": "TL28-2265-04",
+      "lotNumber": "L26-3261",
+      "certificate": "Form 1 Release / C9783",
+      "station": "DMM",
+      "bin": "B-02-01",
+      "quantity": 2,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 79
+    },
+    {
+      "part": "TL28-8841-10",
+      "lotNumber": "L26-3268",
+      "certificate": "Form 8130-3 / C9804",
+      "station": "RUH",
+      "bin": "H-03-06",
+      "quantity": 11,
+      "expiresInDays": 38,
+      "receivedDaysAgo": 82
+    },
+    {
+      "part": "TL28-8841-10",
+      "lotNumber": "L26-3275",
+      "certificate": "Form 8130-3 / C9825",
+      "station": "JED",
+      "bin": "H-03-06",
+      "quantity": 4,
+      "expiresInDays": 158,
+      "receivedDaysAgo": 26
+    },
+    {
+      "part": "TL34-2093-12",
+      "lotNumber": "L26-3282",
+      "certificate": "Form 8130-3 / C9846",
+      "station": "RUH",
+      "bin": "C-04-09",
+      "quantity": 4,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 85
+    },
+    {
+      "part": "TL34-6120-02",
+      "lotNumber": "L26-3289",
+      "certificate": "Form 8130-3 / C9867",
+      "station": "JED",
+      "bin": "D-07-02",
+      "quantity": 5,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 88
+    },
+    {
+      "part": "TL34-6120-02",
+      "lotNumber": "L26-3296",
+      "certificate": "Form 8130-3 / C9888",
+      "station": "DMM",
+      "bin": "D-07-02",
+      "quantity": 1,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 28
+    },
+    {
+      "part": "TL34-3307-08",
+      "lotNumber": "L26-3303",
+      "certificate": "Form 8130-3 / C9909",
+      "station": "RUH",
+      "bin": "C-04-14",
+      "quantity": 41,
+      "expiresInDays": 720,
+      "receivedDaysAgo": 91
+    },
+    {
+      "part": "TL34-3307-08",
+      "lotNumber": "L26-3310",
+      "certificate": "Form 8130-3 / C9930",
+      "station": "JED",
+      "bin": "C-04-14",
+      "quantity": 17,
+      "expiresInDays": 840,
+      "receivedDaysAgo": 29
+    },
+    {
+      "part": "TL36-1145-03",
+      "lotNumber": "L26-3317",
+      "certificate": "Form 8130-3 / C9951",
+      "station": "RUH",
+      "bin": "A-15-05",
+      "quantity": 29,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 94
+    },
+    {
+      "part": "TL36-1145-03",
+      "lotNumber": "L26-3324",
+      "certificate": "Form 8130-3 / C9972",
+      "station": "JED",
+      "bin": "A-15-05",
+      "quantity": 12,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 30
+    },
+    {
+      "part": "TL36-5560-01",
+      "lotNumber": "L26-3331",
+      "certificate": "Form 1 Release / C9993",
+      "station": "JED",
+      "bin": "B-06-02",
+      "quantity": 1,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 97
+    },
+    {
+      "part": "TL21-7002-05",
+      "lotNumber": "L26-3338",
+      "certificate": "Form 8130-3 / C10014",
+      "station": "RUH",
+      "bin": "A-18-01",
+      "quantity": 16,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 100
+    },
+    {
+      "part": "TL21-7002-05",
+      "lotNumber": "L26-3345",
+      "certificate": "Form 8130-3 / C10035",
+      "station": "JED",
+      "bin": "A-18-01",
+      "quantity": 6,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 32
+    },
+    {
+      "part": "TL21-3390-02",
+      "lotNumber": "L26-3352",
+      "certificate": "Form 8130-3 / C10056",
+      "station": "DMM",
+      "bin": "A-11-03",
+      "quantity": 5,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 103
+    },
+    {
+      "part": "TL71-4128-16",
+      "lotNumber": "L26-3359",
+      "certificate": "Form 8130-3 / C10077",
+      "station": "RUH",
+      "bin": "E-02-04",
+      "quantity": 12,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 106
+    },
+    {
+      "part": "TL71-4128-16",
+      "lotNumber": "L26-3366",
+      "certificate": "Form 8130-3 / C10098",
+      "station": "JED",
+      "bin": "E-02-04",
+      "quantity": 4,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 34
+    },
+    {
+      "part": "TL72-9033-07",
+      "lotNumber": "L26-3373",
+      "certificate": "Form 8130-3 / C10119",
+      "station": "RUH",
+      "bin": "E-05-02",
+      "quantity": 10,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 109
+    },
+    {
+      "part": "TL72-9033-07",
+      "lotNumber": "L26-3380",
+      "certificate": "Form 8130-3 / C10140",
+      "station": "JED",
+      "bin": "E-05-02",
+      "quantity": 3,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 35
+    },
+    {
+      "part": "TL72-1620-04",
+      "lotNumber": "L26-3387",
+      "certificate": "Form 8130-3 / C10161",
+      "station": "JED",
+      "bin": "E-01-06",
+      "quantity": 21,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 112
+    },
+    {
+      "part": "TL72-1620-04",
+      "lotNumber": "L26-3394",
+      "certificate": "Form 8130-3 / C10182",
+      "station": "DMM",
+      "bin": "E-01-06",
+      "quantity": 8,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 36
+    },
+    {
+      "part": "TL79-9012-02",
+      "lotNumber": "L26-3401",
+      "certificate": "Form 8130-3 / C10203",
+      "station": "RUH",
+      "bin": "H-02-01",
+      "quantity": 101,
+      "expiresInDays": 74,
+      "receivedDaysAgo": 115
+    },
+    {
+      "part": "TL79-9012-02",
+      "lotNumber": "L26-3408",
+      "certificate": "Form 8130-3 / C10224",
+      "station": "JED",
+      "bin": "H-02-01",
+      "quantity": 43,
+      "expiresInDays": 194,
+      "receivedDaysAgo": 37
+    },
+    {
+      "part": "TL79-4401-05",
+      "lotNumber": "L26-3415",
+      "certificate": "Form 8130-3 / C10245",
+      "station": "DMM",
+      "bin": "A-08-11",
+      "quantity": 15,
+      "expiresInDays": 620,
+      "receivedDaysAgo": 118
+    },
+    {
+      "part": "TL79-4401-05",
+      "lotNumber": "L26-3422",
+      "certificate": "Form 8130-3 / C10266",
+      "station": "RUH",
+      "bin": "A-08-11",
+      "quantity": 6,
+      "expiresInDays": 740,
+      "receivedDaysAgo": 38
+    },
+    {
+      "part": "TL27-3381-09",
+      "lotNumber": "L26-3429",
+      "certificate": "Form 8130-3 / C10287",
+      "station": "RUH",
+      "bin": "C-09-03",
+      "quantity": 5,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 121
+    },
+    {
+      "part": "TL27-3381-09",
+      "lotNumber": "L26-3436",
+      "certificate": "Form 8130-3 / C10308",
+      "station": "JED",
+      "bin": "C-09-03",
+      "quantity": 1,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 39
+    },
+    {
+      "part": "TL27-5102-02",
+      "lotNumber": "L26-3443",
+      "certificate": "Form 8130-3 / C10329",
+      "station": "JED",
+      "bin": "C-09-01",
+      "quantity": 6,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 124
+    },
+    {
+      "part": "TL27-5102-02",
+      "lotNumber": "L26-3450",
+      "certificate": "Form 8130-3 / C10350",
+      "station": "DMM",
+      "bin": "C-09-01",
+      "quantity": 2,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 40
+    },
+    {
+      "part": "TL33-2204-11",
+      "lotNumber": "L26-3457",
+      "certificate": "Form 8130-3 / C10371",
+      "station": "RUH",
+      "bin": "D-09-02",
+      "quantity": 7,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 127
+    },
+    {
+      "part": "TL33-2204-11",
+      "lotNumber": "L26-3464",
+      "certificate": "Form 8130-3 / C10392",
+      "station": "JED",
+      "bin": "D-09-02",
+      "quantity": 3,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 41
+    },
+    {
+      "part": "TL33-6607-01",
+      "lotNumber": "L26-3471",
+      "certificate": "Form 8130-3 / C10413",
+      "station": "RUH",
+      "bin": "D-09-05",
+      "quantity": 12,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 130
+    },
+    {
+      "part": "TL33-6607-01",
+      "lotNumber": "L26-3478",
+      "certificate": "Form 8130-3 / C10434",
+      "station": "JED",
+      "bin": "D-09-05",
+      "quantity": 5,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 42
+    },
+    {
+      "part": "TL51-0044-18",
+      "lotNumber": "L26-3485",
+      "certificate": "Form 8130-3 / C10455",
+      "station": "RUH",
+      "bin": "H-04-03",
+      "quantity": 8,
+      "expiresInDays": 29,
+      "receivedDaysAgo": 133
+    },
+    {
+      "part": "TL51-0044-18",
+      "lotNumber": "L26-3492",
+      "certificate": "Form 8130-3 / C10476",
+      "station": "JED",
+      "bin": "H-04-03",
+      "quantity": 3,
+      "expiresInDays": 149,
+      "receivedDaysAgo": 43
+    },
+    {
+      "part": "TL20-3321-01",
+      "lotNumber": "L26-3499",
+      "certificate": "Form 8130-3 / C10497",
+      "station": "RUH",
+      "bin": "F-01-02",
+      "quantity": 24,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 136
+    },
+    {
+      "part": "TL20-3321-01",
+      "lotNumber": "L26-3506",
+      "certificate": "Form 8130-3 / C10518",
+      "station": "JED",
+      "bin": "F-01-02",
+      "quantity": 10,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 44
+    },
+    {
+      "part": "TL20-7815-44",
+      "lotNumber": "L26-3513",
+      "certificate": "Form 8130-3 / C10539",
+      "station": "JED",
+      "bin": "F-02-08",
+      "quantity": 37,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 139
+    },
+    {
+      "part": "TL20-7815-44",
+      "lotNumber": "L26-3520",
+      "certificate": "Form 8130-3 / C10560",
+      "station": "DMM",
+      "bin": "F-02-08",
+      "quantity": 15,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 45
+    },
+    {
+      "part": "GSE-1185-03",
+      "lotNumber": "L26-3527",
+      "certificate": "CoC / C10581",
+      "station": "RUH",
+      "bin": "G-02-02",
+      "quantity": 5,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 142
+    },
+    {
+      "part": "GSE-1185-03",
+      "lotNumber": "L26-3534",
+      "certificate": "CoC / C10602",
+      "station": "JED",
+      "bin": "G-02-02",
+      "quantity": 2,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 46
+    },
+    {
+      "part": "GSE-2240-01",
+      "lotNumber": "L26-3541",
+      "certificate": "CoC / C10623",
+      "station": "JED",
+      "bin": "G-01-01",
+      "quantity": 3,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 145
+    },
+    {
+      "part": "GSE-6052-07",
+      "lotNumber": "L26-3548",
+      "certificate": "Form 8130-3 / C10644",
+      "station": "DMM",
+      "bin": "G-03-04",
+      "quantity": 5,
+      "expiresInDays": 355,
+      "receivedDaysAgo": 148
+    },
+    {
+      "part": "GSE-6052-07",
+      "lotNumber": "L26-3555",
+      "certificate": "Form 8130-3 / C10665",
+      "station": "RUH",
+      "bin": "G-03-04",
+      "quantity": 1,
+      "expiresInDays": 475,
+      "receivedDaysAgo": 48
+    },
+    {
+      "part": "TL29-4471-02",
+      "lotNumber": "L26-3562",
+      "certificate": "Form 8130-3 / C10686",
+      "station": "DMM",
+      "bin": "T-01-01",
+      "quantity": 3,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 9
+    },
+    {
+      "part": "TL72-1620-04",
+      "lotNumber": "L26-3569",
+      "certificate": "Form 8130-3 / C10707",
+      "station": "RUH",
+      "bin": "T-01-01",
+      "quantity": 6,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 9
+    },
+    {
+      "part": "TL36-1145-03",
+      "lotNumber": "L26-3576",
+      "certificate": "Form 8130-3 / C10728",
+      "station": "DMM",
+      "bin": "T-01-01",
+      "quantity": 5,
+      "expiresInDays": 0,
+      "receivedDaysAgo": 9
+    }
+  ],
+  "requests": [
+    {
+      "part": "TL32-2240-05",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Submitted",
+      "workOrder": "WO-2614208",
+      "aircraft": "TL-201",
+      "station": "RUH",
+      "note": "Brake wear pin below limit found on transit check",
+      "requestedBy": "tech",
+      "ageHours": 6.5,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 6.5
+        }
+      ]
+    },
+    {
+      "part": "TL24-1093-14",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Approved",
+      "workOrder": "WO-2614245",
+      "aircraft": "TL-204",
+      "station": "JED",
+      "note": "Generator offline, aircraft grounded at station",
+      "requestedBy": "tech2",
+      "ageHours": 2.2,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 2.2
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1.76
+        }
+      ]
+    },
+    {
+      "part": "TL29-4471-02",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Approved",
+      "workOrder": "WO-2614282",
+      "aircraft": "TL-207",
+      "station": "DMM",
+      "note": "Seal leak during scheduled inspection",
+      "requestedBy": "tech3",
+      "ageHours": 19,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 19
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 15.2
+        }
+      ]
+    },
+    {
+      "part": "TL34-2093-12",
+      "quantity": 2,
+      "priority": "Urgent",
+      "status": "Submitted",
+      "workOrder": "WO-2614319",
+      "aircraft": "TL-212",
+      "station": "RUH",
+      "note": "Connector corrosion reported on ground test",
+      "requestedBy": "tech",
+      "ageHours": 30,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 30
+        }
+      ]
+    },
+    {
+      "part": "TL32-7720-03",
+      "quantity": 2,
+      "priority": "Urgent",
+      "status": "Submitted",
+      "workOrder": "WO-2614356",
+      "aircraft": "TL-215",
+      "station": "JED",
+      "note": "Tire worn to limit, replacement before next rotation",
+      "requestedBy": "tech2",
+      "ageHours": 8,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 8
+        }
+      ]
+    },
+    {
+      "part": "TL28-7710-06",
+      "quantity": 2,
+      "priority": "Routine",
+      "status": "Submitted",
+      "workOrder": "WO-2614393",
+      "aircraft": "TL-218",
+      "station": "DMM",
+      "note": "A-check task card 28-11",
+      "requestedBy": "tech3",
+      "ageHours": 11,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 11
+        }
+      ]
+    },
+    {
+      "part": "TL72-1620-04",
+      "quantity": 4,
+      "priority": "Routine",
+      "status": "Approved",
+      "workOrder": "WO-2614430",
+      "aircraft": "TL-223",
+      "station": "RUH",
+      "note": "Scheduled oil service",
+      "requestedBy": "tech",
+      "ageHours": 40,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 40
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 32
+        }
+      ]
+    },
+    {
+      "part": "TL20-3321-01",
+      "quantity": 2,
+      "priority": "Routine",
+      "status": "Submitted",
+      "workOrder": "WO-2614467",
+      "aircraft": "TL-201",
+      "station": "JED",
+      "note": "Consumables for zone inspection",
+      "requestedBy": "tech2",
+      "ageHours": 95,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 95
+        }
+      ]
+    },
+    {
+      "part": "TL36-1145-03",
+      "quantity": 3,
+      "priority": "Routine",
+      "status": "Approved",
+      "workOrder": "WO-2614504",
+      "aircraft": "TL-204",
+      "station": "DMM",
+      "note": "Duct clamp replacement per task card 36-04",
+      "requestedBy": "tech3",
+      "ageHours": 80,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 80
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 64
+        }
+      ]
+    },
+    {
+      "part": "TL21-7002-05",
+      "quantity": 2,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2614541",
+      "aircraft": "TL-207",
+      "station": "RUH",
+      "note": "Cabin filter replacement",
+      "requestedBy": "tech",
+      "ageHours": 120,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 120
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 96
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 66
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3338",
+          "quantity": 2,
+          "ageHours": 66
+        }
+      ]
+    },
+    {
+      "part": "TL28-2265-04",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2614578",
+      "aircraft": "TL-212",
+      "station": "JED",
+      "note": "Boost pump failed on pre-flight",
+      "requestedBy": "tech2",
+      "ageHours": 150,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 150
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 120
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 82.5
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3261",
+          "quantity": 1,
+          "ageHours": 82.5
+        }
+      ]
+    },
+    {
+      "part": "TL32-7718-03",
+      "quantity": 2,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2614615",
+      "aircraft": "TL-215",
+      "station": "DMM",
+      "note": "Nose tire change",
+      "requestedBy": "tech3",
+      "ageHours": 58,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 58
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 46.4
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 31.9
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3163",
+          "quantity": 2,
+          "ageHours": 31.9
+        }
+      ]
+    },
+    {
+      "part": "TL24-7004-25",
+      "quantity": 6,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2614652",
+      "aircraft": "TL-218",
+      "station": "RUH",
+      "note": "Stock top-up for line station",
+      "requestedBy": "tech",
+      "ageHours": 210,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 210
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 168
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 115.5
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3233",
+          "quantity": 6,
+          "ageHours": 115.5
+        }
+      ]
+    },
+    {
+      "part": "TL79-9012-02",
+      "quantity": 12,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2614689",
+      "aircraft": "TL-223",
+      "station": "JED",
+      "note": "Oil replenishment",
+      "requestedBy": "tech2",
+      "ageHours": 170,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 170
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 136
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 93.5
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3401",
+          "quantity": 12,
+          "ageHours": 93.5
+        }
+      ]
+    },
+    {
+      "part": "TL33-2204-11",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2614726",
+      "aircraft": "TL-201",
+      "station": "DMM",
+      "note": "Landing light inoperative",
+      "requestedBy": "tech3",
+      "ageHours": 66,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 66
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 52.8
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 36.3
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3457",
+          "quantity": 1,
+          "ageHours": 36.3
+        }
+      ]
+    },
+    {
+      "part": "TL29-3302-11",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Rejected",
+      "workOrder": "WO-2614763",
+      "aircraft": "TL-204",
+      "station": "RUH",
+      "note": "Duplicate of a work order already actioned",
+      "requestedBy": "tech",
+      "ageHours": 74,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 74
+        },
+        {
+          "action": "Rejected: Duplicate of a work order already actioned",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 51.8
+        }
+      ]
+    },
+    {
+      "part": "TL20-7815-44",
+      "quantity": 10,
+      "priority": "Routine",
+      "status": "Rejected",
+      "workOrder": "WO-2614800",
+      "aircraft": "TL-207",
+      "station": "JED",
+      "note": "Quantity exceeds task card requirement",
+      "requestedBy": "tech2",
+      "ageHours": 130,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 130
+        },
+        {
+          "action": "Rejected: Quantity exceeds task card requirement",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 91
+        }
+      ]
+    },
+    {
+      "part": "TL21-3390-02",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Submitted",
+      "workOrder": "WO-2614837",
+      "aircraft": "TL-212",
+      "station": "DMM",
+      "note": "Air cycle machine noise, troubleshooting",
+      "requestedBy": "tech3",
+      "ageHours": 15,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 15
+        }
+      ]
+    },
+    {
+      "part": "TL24-5512-01",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Approved",
+      "workOrder": "WO-2614874",
+      "aircraft": "TL-215",
+      "station": "RUH",
+      "note": "Battery capacity test failed",
+      "requestedBy": "tech",
+      "ageHours": 21,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 21
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 16.8
+        }
+      ]
+    },
+    {
+      "part": "TL27-3381-09",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Submitted",
+      "workOrder": "WO-2614911",
+      "aircraft": "TL-218",
+      "station": "JED",
+      "note": "Rod end play above limit",
+      "requestedBy": "tech2",
+      "ageHours": 44,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 44
+        }
+      ]
+    },
+    {
+      "part": "TL32-4406-09",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613100",
+      "aircraft": "TL-207",
+      "station": "RUH",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech",
+      "ageHours": 1176,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 1176
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1173.94
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1170.84
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3191",
+          "quantity": 1,
+          "ageHours": 1170.84
+        }
+      ]
+    },
+    {
+      "part": "TL24-5512-01",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613113",
+      "aircraft": "TL-204",
+      "station": "DMM",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech3",
+      "ageHours": 364,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 364
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 361.6
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 358
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3205",
+          "quantity": 1,
+          "ageHours": 358
+        }
+      ]
+    },
+    {
+      "part": "TL27-5102-02",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613126",
+      "aircraft": "TL-212",
+      "station": "JED",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech2",
+      "ageHours": 1850,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1850
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1848.83
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1847.08
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3443",
+          "quantity": 1,
+          "ageHours": 1847.08
+        }
+      ]
+    },
+    {
+      "part": "TL29-3302-11",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613139",
+      "aircraft": "TL-223",
+      "station": "DMM",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech3",
+      "ageHours": 1740,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 1740
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1705.15
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1652.88
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3135",
+          "quantity": 1,
+          "ageHours": 1652.88
+        }
+      ]
+    },
+    {
+      "part": "TL29-9015-01",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613152",
+      "aircraft": "TL-215",
+      "station": "JED",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech2",
+      "ageHours": 1458,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1458
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1452.53
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1444.32
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3142",
+          "quantity": 1,
+          "ageHours": 1444.32
+        }
+      ]
+    },
+    {
+      "part": "TL34-6120-02",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613165",
+      "aircraft": "TL-204",
+      "station": "DMM",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech3",
+      "ageHours": 1394,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 1394
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1379.89
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1358.72
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3289",
+          "quantity": 1,
+          "ageHours": 1358.72
+        }
+      ]
+    },
+    {
+      "part": "TL27-3381-09",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613178",
+      "aircraft": "TL-207",
+      "station": "DMM",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech3",
+      "ageHours": 1240,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 1240
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1228.19
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1210.48
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3429",
+          "quantity": 1,
+          "ageHours": 1210.48
+        }
+      ]
+    },
+    {
+      "part": "TL29-4471-02",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613191",
+      "aircraft": "TL-212",
+      "station": "JED",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech2",
+      "ageHours": 718,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 718
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 716.19
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 713.48
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3107",
+          "quantity": 1,
+          "ageHours": 713.48
+        }
+      ]
+    },
+    {
+      "part": "TL79-9012-02",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613204",
+      "aircraft": "TL-201",
+      "station": "DMM",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech3",
+      "ageHours": 1948,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 1948
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1936.19
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1918.48
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3401",
+          "quantity": 1,
+          "ageHours": 1918.48
+        }
+      ]
+    },
+    {
+      "part": "TL34-6120-02",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613217",
+      "aircraft": "TL-223",
+      "station": "RUH",
+      "note": "Line maintenance defect",
+      "requestedBy": "tech",
+      "ageHours": 2048,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 2048
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 2033.89
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 2012.72
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3289",
+          "quantity": 1,
+          "ageHours": 2012.72
+        }
+      ]
+    },
+    {
+      "part": "TL29-1180-07",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613230",
+      "aircraft": "TL-207",
+      "station": "DMM",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech3",
+      "ageHours": 422,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 422
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 420.83
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 419.08
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3121",
+          "quantity": 1,
+          "ageHours": 419.08
+        }
+      ]
+    },
+    {
+      "part": "GSE-2240-01",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613243",
+      "aircraft": "TL-223",
+      "station": "RUH",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech",
+      "ageHours": 1052,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 1052
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1047.3
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1040.24
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3541",
+          "quantity": 1,
+          "ageHours": 1040.24
+        }
+      ]
+    },
+    {
+      "part": "TL27-3381-09",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613256",
+      "aircraft": "TL-207",
+      "station": "DMM",
+      "note": "Line maintenance defect",
+      "requestedBy": "tech3",
+      "ageHours": 1576,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 1576
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1565.92
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1550.8
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3429",
+          "quantity": 1,
+          "ageHours": 1550.8
+        }
+      ]
+    },
+    {
+      "part": "TL20-7815-44",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613269",
+      "aircraft": "TL-204",
+      "station": "RUH",
+      "note": "Line maintenance defect",
+      "requestedBy": "tech",
+      "ageHours": 1842,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 1842
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1838.06
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1832.16
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3513",
+          "quantity": 1,
+          "ageHours": 1832.16
+        }
+      ]
+    },
+    {
+      "part": "TL71-4128-16",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613282",
+      "aircraft": "TL-218",
+      "station": "JED",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech2",
+      "ageHours": 624,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 624
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 602.98
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 571.44
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3359",
+          "quantity": 1,
+          "ageHours": 571.44
+        }
+      ]
+    },
+    {
+      "part": "TL28-7710-06",
+      "quantity": 3,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613295",
+      "aircraft": "TL-204",
+      "station": "JED",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech2",
+      "ageHours": 164,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 164
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 129.15
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 76.88
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3247",
+          "quantity": 3,
+          "ageHours": 76.88
+        }
+      ]
+    },
+    {
+      "part": "TL72-1620-04",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613308",
+      "aircraft": "TL-215",
+      "station": "JED",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech2",
+      "ageHours": 746,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 746
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 744.83
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 743.08
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3387",
+          "quantity": 1,
+          "ageHours": 743.08
+        }
+      ]
+    },
+    {
+      "part": "TL71-4128-16",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613321",
+      "aircraft": "TL-212",
+      "station": "JED",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech2",
+      "ageHours": 2036,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 2036
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 2021.89
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 2000.72
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3359",
+          "quantity": 1,
+          "ageHours": 2000.72
+        }
+      ]
+    },
+    {
+      "part": "TL29-4471-02",
+      "quantity": 3,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613334",
+      "aircraft": "TL-204",
+      "station": "RUH",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech",
+      "ageHours": 2010,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 2010
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1996.85
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1977.12
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3107",
+          "quantity": 3,
+          "ageHours": 1977.12
+        }
+      ]
+    },
+    {
+      "part": "TL24-7004-22",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613347",
+      "aircraft": "TL-215",
+      "station": "RUH",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech",
+      "ageHours": 1800,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 1800
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1790.5
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1776.24
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3219",
+          "quantity": 1,
+          "ageHours": 1776.24
+        }
+      ]
+    },
+    {
+      "part": "TL34-2093-12",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613360",
+      "aircraft": "TL-201",
+      "station": "JED",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech2",
+      "ageHours": 2048,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 2048
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 2037.15
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 2020.88
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3282",
+          "quantity": 1,
+          "ageHours": 2020.88
+        }
+      ]
+    },
+    {
+      "part": "TL72-1620-04",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613373",
+      "aircraft": "TL-212",
+      "station": "DMM",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech3",
+      "ageHours": 440,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 440
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 438.19
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 435.48
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3387",
+          "quantity": 1,
+          "ageHours": 435.48
+        }
+      ]
+    },
+    {
+      "part": "TL36-1145-03",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613386",
+      "aircraft": "TL-212",
+      "station": "JED",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech2",
+      "ageHours": 1470,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1470
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1439.76
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1394.4
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3317",
+          "quantity": 1,
+          "ageHours": 1394.4
+        }
+      ]
+    },
+    {
+      "part": "TL20-3321-01",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613399",
+      "aircraft": "TL-212",
+      "station": "RUH",
+      "note": "Line maintenance defect",
+      "requestedBy": "tech",
+      "ageHours": 914,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 914
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 890.67
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 855.68
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3499",
+          "quantity": 1,
+          "ageHours": 855.68
+        }
+      ]
+    },
+    {
+      "part": "TL33-6607-01",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613412",
+      "aircraft": "TL-201",
+      "station": "DMM",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech3",
+      "ageHours": 912,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 912
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 906.53
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 898.32
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3471",
+          "quantity": 1,
+          "ageHours": 898.32
+        }
+      ]
+    },
+    {
+      "part": "TL79-4401-05",
+      "quantity": 2,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613425",
+      "aircraft": "TL-204",
+      "station": "JED",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech2",
+      "ageHours": 1092,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1092
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1057.15
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1004.88
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3415",
+          "quantity": 2,
+          "ageHours": 1004.88
+        }
+      ]
+    },
+    {
+      "part": "TL32-4406-09",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613438",
+      "aircraft": "TL-215",
+      "station": "JED",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech2",
+      "ageHours": 1654,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1654
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1626.06
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1584.16
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3191",
+          "quantity": 1,
+          "ageHours": 1584.16
+        }
+      ]
+    },
+    {
+      "part": "TL72-1620-04",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613451",
+      "aircraft": "TL-204",
+      "station": "RUH",
+      "note": "Line maintenance defect",
+      "requestedBy": "tech",
+      "ageHours": 374,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 374
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 346.06
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 304.16
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3387",
+          "quantity": 1,
+          "ageHours": 304.16
+        }
+      ]
+    },
+    {
+      "part": "TL28-2265-04",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613464",
+      "aircraft": "TL-215",
+      "station": "JED",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech2",
+      "ageHours": 432,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 432
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 431.6
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 431
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3261",
+          "quantity": 1,
+          "ageHours": 431
+        }
+      ]
+    },
+    {
+      "part": "TL20-7815-44",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613477",
+      "aircraft": "TL-204",
+      "station": "RUH",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech",
+      "ageHours": 1254,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 1254
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1244.5
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1230.24
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3513",
+          "quantity": 1,
+          "ageHours": 1230.24
+        }
+      ]
+    },
+    {
+      "part": "TL36-1145-03",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613490",
+      "aircraft": "TL-207",
+      "station": "JED",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech2",
+      "ageHours": 1690,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1690
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1689.6
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1689
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3317",
+          "quantity": 1,
+          "ageHours": 1689
+        }
+      ]
+    },
+    {
+      "part": "TL33-2204-11",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613503",
+      "aircraft": "TL-223",
+      "station": "DMM",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech3",
+      "ageHours": 622,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 622
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 589.46
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 540.64
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3457",
+          "quantity": 1,
+          "ageHours": 540.64
+        }
+      ]
+    },
+    {
+      "part": "TL21-7002-05",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613516",
+      "aircraft": "TL-218",
+      "station": "JED",
+      "note": "Line maintenance defect",
+      "requestedBy": "tech2",
+      "ageHours": 1600,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1600
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1581.28
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1553.2
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3338",
+          "quantity": 1,
+          "ageHours": 1553.2
+        }
+      ]
+    },
+    {
+      "part": "TL72-1620-04",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613529",
+      "aircraft": "TL-201",
+      "station": "RUH",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech",
+      "ageHours": 800,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 800
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 788.19
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 770.48
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3387",
+          "quantity": 1,
+          "ageHours": 770.48
+        }
+      ]
+    },
+    {
+      "part": "TL71-4128-16",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613542",
+      "aircraft": "TL-223",
+      "station": "JED",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech2",
+      "ageHours": 1044,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1044
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1022.98
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 991.44
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3359",
+          "quantity": 1,
+          "ageHours": 991.44
+        }
+      ]
+    },
+    {
+      "part": "TL20-7815-44",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613555",
+      "aircraft": "TL-207",
+      "station": "RUH",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech",
+      "ageHours": 1272,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 1272
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1270.45
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1268.12
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3513",
+          "quantity": 1,
+          "ageHours": 1268.12
+        }
+      ]
+    },
+    {
+      "part": "TL72-9033-07",
+      "quantity": 3,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613568",
+      "aircraft": "TL-201",
+      "station": "JED",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech2",
+      "ageHours": 1658,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1658
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1641.58
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1616.96
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3373",
+          "quantity": 3,
+          "ageHours": 1616.96
+        }
+      ]
+    },
+    {
+      "part": "GSE-2240-01",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613581",
+      "aircraft": "TL-201",
+      "station": "RUH",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech",
+      "ageHours": 1818,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 1818
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1801.58
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1776.96
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3541",
+          "quantity": 1,
+          "ageHours": 1776.96
+        }
+      ]
+    },
+    {
+      "part": "TL21-7002-05",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613594",
+      "aircraft": "TL-215",
+      "station": "RUH",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech",
+      "ageHours": 756,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 756
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 750.53
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 742.32
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3338",
+          "quantity": 1,
+          "ageHours": 742.32
+        }
+      ]
+    },
+    {
+      "part": "TL29-1180-07",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613607",
+      "aircraft": "TL-212",
+      "station": "JED",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech2",
+      "ageHours": 490,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 490
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 488.7
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 486.76
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3121",
+          "quantity": 1,
+          "ageHours": 486.76
+        }
+      ]
+    },
+    {
+      "part": "TL72-9033-07",
+      "quantity": 3,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613620",
+      "aircraft": "TL-207",
+      "station": "DMM",
+      "note": "Line maintenance defect",
+      "requestedBy": "tech3",
+      "ageHours": 666,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 666
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 656.69
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 642.72
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3373",
+          "quantity": 3,
+          "ageHours": 642.72
+        }
+      ]
+    },
+    {
+      "part": "TL34-3307-08",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613633",
+      "aircraft": "TL-207",
+      "station": "JED",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech2",
+      "ageHours": 1964,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1964
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1963.47
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1962.68
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3303",
+          "quantity": 1,
+          "ageHours": 1962.68
+        }
+      ]
+    },
+    {
+      "part": "TL21-3390-02",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613646",
+      "aircraft": "TL-223",
+      "station": "JED",
+      "note": "Line maintenance defect",
+      "requestedBy": "tech2",
+      "ageHours": 1292,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1292
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1290.19
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1287.48
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3352",
+          "quantity": 1,
+          "ageHours": 1287.48
+        }
+      ]
+    },
+    {
+      "part": "TL21-3390-02",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613659",
+      "aircraft": "TL-223",
+      "station": "JED",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech2",
+      "ageHours": 1284,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1284
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1274.69
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1260.72
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3352",
+          "quantity": 1,
+          "ageHours": 1260.72
+        }
+      ]
+    },
+    {
+      "part": "TL79-9012-02",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613672",
+      "aircraft": "TL-223",
+      "station": "RUH",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech",
+      "ageHours": 1528,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 1528
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1515.62
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1497.04
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3401",
+          "quantity": 1,
+          "ageHours": 1497.04
+        }
+      ]
+    },
+    {
+      "part": "TL29-3302-11",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613685",
+      "aircraft": "TL-212",
+      "station": "JED",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech2",
+      "ageHours": 1838,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1838
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1827.15
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1810.88
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3135",
+          "quantity": 1,
+          "ageHours": 1810.88
+        }
+      ]
+    },
+    {
+      "part": "TL32-7720-03",
+      "quantity": 2,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613698",
+      "aircraft": "TL-223",
+      "station": "RUH",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech",
+      "ageHours": 974,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 974
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 950.67
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 915.68
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3177",
+          "quantity": 2,
+          "ageHours": 915.68
+        }
+      ]
+    },
+    {
+      "part": "TL28-2265-04",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613711",
+      "aircraft": "TL-212",
+      "station": "RUH",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech",
+      "ageHours": 824,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 824
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 784.54
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 725.36
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3261",
+          "quantity": 1,
+          "ageHours": 725.36
+        }
+      ]
+    },
+    {
+      "part": "TL32-2240-05",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613724",
+      "aircraft": "TL-207",
+      "station": "DMM",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech3",
+      "ageHours": 462,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 462
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 436.37
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 397.92
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3156",
+          "quantity": 1,
+          "ageHours": 397.92
+        }
+      ]
+    },
+    {
+      "part": "TL28-7710-06",
+      "quantity": 2,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613737",
+      "aircraft": "TL-223",
+      "station": "JED",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech2",
+      "ageHours": 1598,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1598
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1590.8
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1580
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3247",
+          "quantity": 2,
+          "ageHours": 1580
+        }
+      ]
+    },
+    {
+      "part": "TL72-9033-07",
+      "quantity": 2,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613750",
+      "aircraft": "TL-215",
+      "station": "DMM",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech3",
+      "ageHours": 1842,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 1842
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1811.76
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1766.4
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3373",
+          "quantity": 2,
+          "ageHours": 1766.4
+        }
+      ]
+    },
+    {
+      "part": "TL32-2240-05",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613763",
+      "aircraft": "TL-204",
+      "station": "JED",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech2",
+      "ageHours": 308,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 308
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 277.76
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 232.4
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3156",
+          "quantity": 1,
+          "ageHours": 232.4
+        }
+      ]
+    },
+    {
+      "part": "TL28-2265-04",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613776",
+      "aircraft": "TL-207",
+      "station": "JED",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech2",
+      "ageHours": 1910,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1910
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1900.5
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1886.24
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3261",
+          "quantity": 1,
+          "ageHours": 1886.24
+        }
+      ]
+    },
+    {
+      "part": "TL24-7004-22",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613789",
+      "aircraft": "TL-204",
+      "station": "JED",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech2",
+      "ageHours": 236,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 236
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 226.5
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 212.24
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3219",
+          "quantity": 1,
+          "ageHours": 212.24
+        }
+      ]
+    },
+    {
+      "part": "TL27-3381-09",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613802",
+      "aircraft": "TL-207",
+      "station": "JED",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech2",
+      "ageHours": 1090,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 1090
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 1066.67
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 1031.68
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3429",
+          "quantity": 1,
+          "ageHours": 1031.68
+        }
+      ]
+    },
+    {
+      "part": "GSE-1185-03",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613815",
+      "aircraft": "TL-207",
+      "station": "DMM",
+      "note": "Line maintenance defect",
+      "requestedBy": "tech3",
+      "ageHours": 1528,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 1528
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1506.98
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1475.44
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3527",
+          "quantity": 1,
+          "ageHours": 1475.44
+        }
+      ]
+    },
+    {
+      "part": "TL29-1180-07",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613828",
+      "aircraft": "TL-223",
+      "station": "JED",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech2",
+      "ageHours": 230,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Majed Al-Ghamdi",
+          "ageHours": 230
+        },
+        {
+          "action": "Approved",
+          "actor": "Reem Al-Qahtani",
+          "ageHours": 190.54
+        },
+        {
+          "action": "Issued",
+          "actor": "Hind Al-Zahrani",
+          "ageHours": 131.36
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3121",
+          "quantity": 1,
+          "ageHours": 131.36
+        }
+      ]
+    },
+    {
+      "part": "TL32-4406-09",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613841",
+      "aircraft": "TL-218",
+      "station": "DMM",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech3",
+      "ageHours": 1688,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 1688
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1680.99
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1670.48
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3191",
+          "quantity": 1,
+          "ageHours": 1670.48
+        }
+      ]
+    },
+    {
+      "part": "TL28-7710-06",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613854",
+      "aircraft": "TL-212",
+      "station": "DMM",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech3",
+      "ageHours": 504,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 504
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 473.76
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 428.4
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3247",
+          "quantity": 1,
+          "ageHours": 428.4
+        }
+      ]
+    },
+    {
+      "part": "TL32-4406-09",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613867",
+      "aircraft": "TL-201",
+      "station": "DMM",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech3",
+      "ageHours": 1924,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 1924
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1916.22
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1904.56
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3191",
+          "quantity": 1,
+          "ageHours": 1904.56
+        }
+      ]
+    },
+    {
+      "part": "TL29-1180-07",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613880",
+      "aircraft": "TL-215",
+      "station": "RUH",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech",
+      "ageHours": 932,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 932
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 906.37
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 867.92
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3121",
+          "quantity": 1,
+          "ageHours": 867.92
+        }
+      ]
+    },
+    {
+      "part": "TL21-7002-05",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613893",
+      "aircraft": "TL-207",
+      "station": "RUH",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech",
+      "ageHours": 256,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 256
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 244.19
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 226.48
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3338",
+          "quantity": 1,
+          "ageHours": 226.48
+        }
+      ]
+    },
+    {
+      "part": "TL28-7710-06",
+      "quantity": 3,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613906",
+      "aircraft": "TL-218",
+      "station": "RUH",
+      "note": "Found worn on inspection",
+      "requestedBy": "tech",
+      "ageHours": 224,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 224
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 222.96
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 221.4
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3247",
+          "quantity": 3,
+          "ageHours": 221.4
+        }
+      ]
+    },
+    {
+      "part": "TL79-4401-05",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613919",
+      "aircraft": "TL-215",
+      "station": "DMM",
+      "note": "Line maintenance defect",
+      "requestedBy": "tech3",
+      "ageHours": 1066,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 1066
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1064.96
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1063.4
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3415",
+          "quantity": 1,
+          "ageHours": 1063.4
+        }
+      ]
+    },
+    {
+      "part": "TL72-1620-04",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613932",
+      "aircraft": "TL-204",
+      "station": "RUH",
+      "note": "Line maintenance defect",
+      "requestedBy": "tech",
+      "ageHours": 1304,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 1304
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1287.58
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1262.96
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3387",
+          "quantity": 1,
+          "ageHours": 1262.96
+        }
+      ]
+    },
+    {
+      "part": "TL32-2240-05",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613945",
+      "aircraft": "TL-207",
+      "station": "DMM",
+      "note": "Heavy check requirement",
+      "requestedBy": "tech3",
+      "ageHours": 1738,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 1738
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1737.09
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1735.72
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3156",
+          "quantity": 1,
+          "ageHours": 1735.72
+        }
+      ]
+    },
+    {
+      "part": "TL27-3381-09",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613958",
+      "aircraft": "TL-223",
+      "station": "DMM",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech3",
+      "ageHours": 592,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 592
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 582.5
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 568.24
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3429",
+          "quantity": 1,
+          "ageHours": 568.24
+        }
+      ]
+    },
+    {
+      "part": "TL29-9015-01",
+      "quantity": 1,
+      "priority": "Routine",
+      "status": "Issued",
+      "workOrder": "WO-2613971",
+      "aircraft": "TL-223",
+      "station": "RUH",
+      "note": "Scheduled task card replacement",
+      "requestedBy": "tech",
+      "ageHours": 826,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 826
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 798.06
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 756.16
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3142",
+          "quantity": 1,
+          "ageHours": 756.16
+        }
+      ]
+    },
+    {
+      "part": "TL29-4471-02",
+      "quantity": 1,
+      "priority": "AOG",
+      "status": "Issued",
+      "workOrder": "WO-2613984",
+      "aircraft": "TL-204",
+      "station": "RUH",
+      "note": "Line maintenance defect",
+      "requestedBy": "tech",
+      "ageHours": 2032,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Salem Al-Otaibi",
+          "ageHours": 2032
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 2030.45
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 2028.12
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3107",
+          "quantity": 1,
+          "ageHours": 2028.12
+        }
+      ]
+    },
+    {
+      "part": "GSE-1185-03",
+      "quantity": 1,
+      "priority": "Urgent",
+      "status": "Issued",
+      "workOrder": "WO-2613997",
+      "aircraft": "TL-207",
+      "station": "DMM",
+      "note": "Replacement after troubleshooting",
+      "requestedBy": "tech3",
+      "ageHours": 1968,
+      "events": [
+        {
+          "action": "Submitted",
+          "actor": "Nawaf Al-Dossari",
+          "ageHours": 1968
+        },
+        {
+          "action": "Approved",
+          "actor": "Khalid Al-Shehri",
+          "ageHours": 1958.69
+        },
+        {
+          "action": "Issued",
+          "actor": "Turki Al-Mutairi",
+          "ageHours": 1944.72
+        }
+      ],
+      "issues": [
+        {
+          "lot": "L26-3527",
+          "quantity": 1,
+          "ageHours": 1944.72
+        }
+      ]
+    }
+  ],
+  "purchaseOrders": [
+    {
+      "part": "TL32-7720-03",
+      "quantity": 12,
+      "received": 0,
+      "status": "Open",
+      "orderedDaysAgo": 18,
+      "expectedDaysAgo": -12,
+      "receivedDaysAgo": null
+    },
+    {
+      "part": "TL24-1093-14",
+      "quantity": 6,
+      "received": 0,
+      "status": "Open",
+      "orderedDaysAgo": 50,
+      "expectedDaysAgo": 8,
+      "receivedDaysAgo": null
+    },
+    {
+      "part": "TL36-5560-01",
+      "quantity": 3,
+      "received": 1,
+      "status": "Open",
+      "orderedDaysAgo": 95,
+      "expectedDaysAgo": 5,
+      "receivedDaysAgo": null
+    },
+    {
+      "part": "TL34-2093-12",
+      "quantity": 12,
+      "received": 4,
+      "status": "Open",
+      "orderedDaysAgo": 20,
+      "expectedDaysAgo": -8,
+      "receivedDaysAgo": null
+    },
+    {
+      "part": "TL51-0044-18",
+      "quantity": 10,
+      "received": 10,
+      "status": "Closed",
+      "orderedDaysAgo": 40,
+      "expectedDaysAgo": 34,
+      "receivedDaysAgo": 36
+    },
+    {
+      "part": "TL29-4471-02",
+      "quantity": 15,
+      "received": 15,
+      "status": "Closed",
+      "orderedDaysAgo": 60,
+      "expectedDaysAgo": 39,
+      "receivedDaysAgo": 41
+    },
+    {
+      "part": "TL28-7710-06",
+      "quantity": 20,
+      "received": 20,
+      "status": "Closed",
+      "orderedDaysAgo": 44,
+      "expectedDaysAgo": 28,
+      "receivedDaysAgo": 25
+    },
+    {
+      "part": "TL72-1620-04",
+      "quantity": 30,
+      "received": 30,
+      "status": "Closed",
+      "orderedDaysAgo": 36,
+      "expectedDaysAgo": 22,
+      "receivedDaysAgo": 24
+    },
+    {
+      "part": "TL32-4406-09",
+      "quantity": 8,
+      "received": 8,
+      "status": "Closed",
+      "orderedDaysAgo": 70,
+      "expectedDaysAgo": 52,
+      "receivedDaysAgo": 47
+    },
+    {
+      "part": "TL71-4128-16",
+      "quantity": 10,
+      "received": 10,
+      "status": "Closed",
+      "orderedDaysAgo": 75,
+      "expectedDaysAgo": 37,
+      "receivedDaysAgo": 39
+    },
+    {
+      "part": "TL33-2204-11",
+      "quantity": 10,
+      "received": 10,
+      "status": "Closed",
+      "orderedDaysAgo": 58,
+      "expectedDaysAgo": 36,
+      "receivedDaysAgo": 30
+    },
+    {
+      "part": "GSE-1185-03",
+      "quantity": 3,
+      "received": 3,
+      "status": "Closed",
+      "orderedDaysAgo": 90,
+      "expectedDaysAgo": 64,
+      "receivedDaysAgo": 64
+    }
+  ]
+}
