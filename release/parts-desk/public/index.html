@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>3Lines Parts Desk</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="features.css">
 </head>
 <body>
   <header class="top">
@@ -50,6 +51,8 @@
       <div><span>Expiring 90d</span><b id="expiring">0</b></div>
       <div><span>To reorder</span><b id="reorder">0</b></div>
       <div><span>Stock value SAR</span><b id="stockValue">0</b></div>
+      <div><span>Units in repair</span><b id="inRepair">0</b></div>
+      <div><span>Suspect lots</span><b id="suspectOpen">0</b></div>
     </section>
 
     <nav class="tabs" id="tabs" aria-label="Sections">
@@ -58,6 +61,9 @@
       <button type="button" data-view="viewLots">Lots and trace</button>
       <button type="button" data-view="viewPurchasing">Purchasing</button>
       <button type="button" data-view="viewReports">Reports</button>
+      <button type="button" data-view="viewRotables">Rotables and repair</button>
+      <button type="button" data-view="viewSuspect">Suspect parts</button>
+      <button type="button" data-view="viewImport" id="importTab" hidden>Import</button>
       <button type="button" data-view="viewAdmin" id="adminTab" hidden>Admin</button>
     </nav>
 
@@ -76,6 +82,7 @@
       <input id="note" placeholder="Reason for the request" autocomplete="off">
       <button type="submit">Submit request</button>
     </form>
+    <p id="altHint" class="alt-hint" hidden></p>
 
     <h2>Requests</h2>
     <p id="limitNote" class="training" hidden>Showing the first 300 requests. Use the filters to narrow the list.</p>
@@ -102,6 +109,11 @@
         <tbody id="requests"></tbody>
       </table>
     </div>
+    <section id="altBox" class="card wide" hidden>
+      <h2 id="altTitle"></h2>
+      <div class="scroll"><table><thead><tr><th>Part</th><th>Description</th><th>Free here</th><th>Other stations</th><th>Approval reference</th><th></th></tr></thead><tbody id="altRows"></tbody></table></div>
+      <button id="altClose" type="button">Close</button>
+    </section>
     <section id="history" class="card" hidden>
       <h2 id="historyTitle"></h2>
       <ol id="historyList"></ol>
@@ -113,7 +125,7 @@
       <h2>Inventory</h2>
       <div class="scroll">
         <table>
-          <thead><tr><th>Part number</th><th>Description</th><th>ATA</th><th>Condition</th><th>On hand</th><th>Reserved</th><th>Available</th><th>On order</th><th>Min</th><th>Unit SAR</th><th>Next expiry</th><th>Supplier</th></tr></thead>
+          <thead><tr><th>Part number</th><th>Description</th><th>ATA</th><th>Condition</th><th>On hand</th><th>Reserved</th><th>Available</th><th>On order</th><th>Min</th><th>Unit SAR</th><th>Next expiry</th><th>Supplier</th><th>Alternates</th><th>In repair</th></tr></thead>
           <tbody id="parts"></tbody>
         </table>
       </div>
@@ -176,6 +188,76 @@
       <div class="scroll"><table><thead><tr><th>Part</th><th>Description</th><th>Used</th><th>Value SAR</th></tr></thead><tbody id="topRows"></tbody></table></div>
     </section>
 
+    <section id="viewRotables" class="view" hidden>
+      <h2>Rotables and repair</h2>
+      <p class="training">Register a serialised part removed from an aircraft, send it to a repair shop, and receive it back with its release certificate. A returned unit becomes stock you can issue.</p>
+      <form id="removeUnit" class="add" hidden>
+        <select id="ruPart" aria-label="Part"></select>
+        <input id="ruSerial" placeholder="Serial number" autocomplete="off">
+        <input id="ruAircraft" placeholder="Removed from aircraft" autocomplete="off">
+        <input id="ruWorkOrder" placeholder="Work order" autocomplete="off">
+        <input id="ruReason" placeholder="Removal reason" autocomplete="off">
+        <button type="submit">Register removal</button>
+      </form>
+      <form id="sendRepair" class="add" hidden>
+        <strong id="sendTitle"></strong>
+        <input id="srVendor" placeholder="Repair shop" autocomplete="off">
+        <input id="srDays" type="number" min="1" max="365" placeholder="Expected days">
+        <input id="srQuote" type="number" min="0" placeholder="Quote SAR (optional)">
+        <input id="srNote" placeholder="Note (optional)" autocomplete="off">
+        <button type="submit">Send to repair</button>
+        <button id="srCancel" type="button" class="quiet">Cancel</button>
+      </form>
+      <form id="returnRepair" class="add" hidden>
+        <strong id="returnTitle"></strong>
+        <input id="rrCertificate" placeholder="Release certificate" autocomplete="off">
+        <input id="rrBin" placeholder="Bin" autocomplete="off">
+        <button type="submit">Receive serviceable</button>
+        <button id="rrCancel" type="button" class="quiet">Cancel</button>
+      </form>
+      <div class="add">
+        <select id="unitFilter" aria-label="Unit status">
+          <option value="">Open units</option>
+          <option value="all">All units</option>
+        </select>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Serial</th><th>Part</th><th>Station</th><th>Status</th><th>Removed from</th><th>Reason</th><th>Repair order</th><th>Shop</th><th>Expected back</th><th></th></tr></thead>
+          <tbody id="unitRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="viewSuspect" class="view" hidden>
+      <h2>Suspect parts</h2>
+      <p class="training">Mark a lot as suspect from the Lots tab. Every station's stock of that lot stops at once, and the aircraft that already received it are listed here.</p>
+      <div class="add">
+        <button id="suspectPrint" type="button">Print</button>
+      </div>
+      <div id="suspectList"></div>
+    </section>
+
+    <section id="viewImport" class="view" hidden>
+      <h2>Import from Excel or CSV</h2>
+      <p class="training">Choose what to import, download the template, fill it in Excel, then check the file. Nothing is saved until every row is correct and you press Import.</p>
+      <div class="add">
+        <select id="importKind" aria-label="Import type">
+          <option value="parts">Parts</option>
+          <option value="stock">Opening stock</option>
+          <option value="alternates">Alternate part numbers</option>
+        </select>
+        <button id="importTemplate" type="button">Download template</button>
+        <input id="importFile" type="file" accept=".xlsx,.csv" aria-label="File">
+        <button id="importCheck" type="button">Check file</button>
+        <button id="importGo" type="button" hidden>Import</button>
+      </div>
+      <p id="importResult" class="import-result"></p>
+      <div class="scroll" id="importErrorsBox" hidden>
+        <table><thead><tr><th>Row</th><th>Problem</th></tr></thead><tbody id="importErrors"></tbody></table>
+      </div>
+    </section>
+
     <section id="viewAdmin" class="view" hidden>
       <h2>Users</h2>
       <form id="newUser" class="add">
@@ -200,6 +282,15 @@
         <input id="npLead" type="number" min="1" placeholder="Lead days">
         <button type="submit">Add part</button>
       </form>
+      <h2>Alternate part numbers</h2>
+      <form id="newAlternate" class="add">
+        <select id="naPart" aria-label="Part"></select>
+        <select id="naAlternate" aria-label="Alternate part"></select>
+        <label class="show"><input id="naTwoWay" type="checkbox" checked> Both ways</label>
+        <input id="naNote" placeholder="Approval reference (IPC, SB)" autocomplete="off">
+        <button type="submit">Link parts</button>
+      </form>
+      <div class="scroll"><table><thead><tr><th>Part</th><th>Can use</th><th>Both ways</th><th>Approval reference</th><th>Added by</th><th></th></tr></thead><tbody id="alternateRows"></tbody></table></div>
       <h2>Opening stock</h2>
       <form id="openingLot" class="add">
         <select id="olPart" aria-label="Part"></select>
@@ -217,7 +308,9 @@
       <div class="scroll"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Address</th></tr></thead><tbody id="auditRows"></tbody></table></div>
     </section>
   </main>
+  <script src="i18n-extra.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="features.js"></script>
 </body>
 </html>

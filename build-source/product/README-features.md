@@ -1,0 +1,36 @@
+## Features beyond the lessons
+
+These parts of the product are built from `build-source/product/`, not from the typing lessons.
+
+### Alternate part numbers
+- Admin links two parts in Admin > Alternate part numbers, with the approval reference (IPC, service bulletin).
+  "Both ways" means each part can replace the other. Without it, only the second part can replace the first.
+- A technician sees free alternates under the request form when the chosen part has any.
+- A supervisor opens Alternates on a submitted request and switches it to an alternate that has enough free stock.
+  The change and its reason go into the request history.
+- When approval fails for lack of stock, the message lists free alternates at that station.
+
+### Suspect parts
+- A supervisor or storekeeper presses Suspect on a lot. Every station's stock of that lot number stops at once.
+- The Suspect parts tab lists each report with every aircraft and work order that already received the lot. Print it for the quality team.
+- A supervisor or admin closes the report: Clear and release puts the stock back, Scrap all stock removes it and records the stock movement.
+- While a report is open, a normal hold on the same lot cannot be released.
+
+### Rotables and repair
+- A storekeeper registers a serialised unit removed from an aircraft (part, serial, aircraft, work order, reason).
+- A supervisor sends it to a repair shop with the expected days and the quote. Late repairs are marked in red.
+- The storekeeper at that station receives it back with the release certificate. It becomes a lot named `SN-<serial>` with quantity 1, ready to issue.
+- A supervisor can scrap a unit that is beyond repair.
+
+### Import from Excel or CSV
+- Admin > Import. Choose Parts, Opening stock or Alternate part numbers, download the template, fill it in Excel.
+- Accepts .xlsx (first sheet) and .csv. Up to 5000 rows per file.
+- Check file shows every problem with its row number. Nothing is saved until every row is correct and you press Import.
+  The whole file is saved in one transaction, so it is all or nothing.
+
+### Fixes in the product copy
+- A supervisor can release only lots at their own station. Any storekeeper can still hold any lot, for safety.
+- Release works only on lots that are on hold, and hold only on available lots.
+- Reorder no longer lists parts with a suggested quantity of 0.
+- Sign out and server error pages no longer leave a confusing message.
+

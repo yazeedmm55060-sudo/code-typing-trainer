@@ -1,0 +1,70 @@
+    <section id="viewRotables" class="view" hidden>
+      <h2>Rotables and repair</h2>
+      <p class="training">Register a serialised part removed from an aircraft, send it to a repair shop, and receive it back with its release certificate. A returned unit becomes stock you can issue.</p>
+      <form id="removeUnit" class="add" hidden>
+        <select id="ruPart" aria-label="Part"></select>
+        <input id="ruSerial" placeholder="Serial number" autocomplete="off">
+        <input id="ruAircraft" placeholder="Removed from aircraft" autocomplete="off">
+        <input id="ruWorkOrder" placeholder="Work order" autocomplete="off">
+        <input id="ruReason" placeholder="Removal reason" autocomplete="off">
+        <button type="submit">Register removal</button>
+      </form>
+      <form id="sendRepair" class="add" hidden>
+        <strong id="sendTitle"></strong>
+        <input id="srVendor" placeholder="Repair shop" autocomplete="off">
+        <input id="srDays" type="number" min="1" max="365" placeholder="Expected days">
+        <input id="srQuote" type="number" min="0" placeholder="Quote SAR (optional)">
+        <input id="srNote" placeholder="Note (optional)" autocomplete="off">
+        <button type="submit">Send to repair</button>
+        <button id="srCancel" type="button" class="quiet">Cancel</button>
+      </form>
+      <form id="returnRepair" class="add" hidden>
+        <strong id="returnTitle"></strong>
+        <input id="rrCertificate" placeholder="Release certificate" autocomplete="off">
+        <input id="rrBin" placeholder="Bin" autocomplete="off">
+        <button type="submit">Receive serviceable</button>
+        <button id="rrCancel" type="button" class="quiet">Cancel</button>
+      </form>
+      <div class="add">
+        <select id="unitFilter" aria-label="Unit status">
+          <option value="">Open units</option>
+          <option value="all">All units</option>
+        </select>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Serial</th><th>Part</th><th>Station</th><th>Status</th><th>Removed from</th><th>Reason</th><th>Repair order</th><th>Shop</th><th>Expected back</th><th></th></tr></thead>
+          <tbody id="unitRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="viewSuspect" class="view" hidden>
+      <h2>Suspect parts</h2>
+      <p class="training">Mark a lot as suspect from the Lots tab. Every station's stock of that lot stops at once, and the aircraft that already received it are listed here.</p>
+      <div class="add">
+        <button id="suspectPrint" type="button">Print</button>
+      </div>
+      <div id="suspectList"></div>
+    </section>
+
+    <section id="viewImport" class="view" hidden>
+      <h2>Import from Excel or CSV</h2>
+      <p class="training">Choose what to import, download the template, fill it in Excel, then check the file. Nothing is saved until every row is correct and you press Import.</p>
+      <div class="add">
+        <select id="importKind" aria-label="Import type">
+          <option value="parts">Parts</option>
+          <option value="stock">Opening stock</option>
+          <option value="alternates">Alternate part numbers</option>
+        </select>
+        <button id="importTemplate" type="button">Download template</button>
+        <input id="importFile" type="file" accept=".xlsx,.csv" aria-label="File">
+        <button id="importCheck" type="button">Check file</button>
+        <button id="importGo" type="button" hidden>Import</button>
+      </div>
+      <p id="importResult" class="import-result"></p>
+      <div class="scroll" id="importErrorsBox" hidden>
+        <table><thead><tr><th>Row</th><th>Problem</th></tr></thead><tbody id="importErrors"></tbody></table>
+      </div>
+    </section>
+

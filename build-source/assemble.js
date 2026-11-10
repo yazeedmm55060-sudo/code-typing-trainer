@@ -89,3 +89,5 @@ fs.copyFileSync(path.join(root, 'assets', 'i18n.js'), path.join(rel, 'public', '
 fs.copyFileSync(path.join(here, 'production.test.js'), path.join(rel, 'tests', 'production.test.js'));
 const extra = require(path.join(here, 'release-files.js'));
 for (const f in extra) fs.writeFileSync(path.join(rel, f), extra[f]);
+// Product features and fixes for the release copy only. The lessons and the trainer do not change.
+console.log('product patches', require(path.join(here, 'product', 'apply.js'))(rel));

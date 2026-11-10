@@ -610,7 +610,7 @@ function eraseRange(a,b,label,confirmed){
  a=normStart(a);const stop=Math.min(b,st.front);let count=0;for(let i=a;i<stop;i++)if(!inGap(i))count++;
  if(!count){say('هذا الجزء ما كتبته بعد، فما يحتاج مسح');return}
  lastSnap=snap();if(b>=st.front)cutFront(a);else addGap(a,b);
- refreshAll(label+' '+(st.gaps.length?'أعد كتابة الجزء الممسوح، وبعدها ترجع لمكانك.':'')+' اضغط Ctrl + Z للتراجع.');sealSnap()}
+ refreshAll([label,st.gaps.length?'أعد كتابة الجزء الممسوح، وبعدها ترجع لمكانك.':'','اضغط Ctrl + Z للتراجع.'].filter(Boolean).join(' '));sealSnap()}
 function undoErase(){
  const s=undoStack[undoStack.length-1];
  if(!s||s.after!==st.pos+':'+st.front+':'+JSON.stringify(st.gaps)){undoStack=[];say('ما فيه شي أقدر أتراجع عنه');return}

@@ -3,6 +3,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { db, hashPassword } = require("./db");
 const { login, logout, requireUser, requireSession, requireRole, changePassword, setPassword } = require("./auth");
+const features = require("./features");
 
 const app = express();
 const HOUR = 3600000;
@@ -45,7 +46,9 @@ app.use((req, res, next) => {
   });
   next();
 });
-app.use(express.json());
+const smallJson = express.json();
+const importJson = express.json({ limit: "12mb" });
+app.use((req, res, next) => (req.path.startsWith("/api/import/") ? importJson : smallJson)(req, res, next));
 app.use(express.static(path.join(__dirname, "public")));
 
 function transaction(work) {
@@ -131,7 +134,7 @@ function reorderList() {
     const point = Math.max(part.minimum, Math.ceil(daily * part.lead_days * 1.5));
     const position = part.available + part.on_order;
     return { id: part.id, number: part.number, name: part.name, supplier: part.supplier, available: part.available, onOrder: part.on_order, point, quantity: point * 2 - position, cost: (point * 2 - position) * part.unit_cost, position };
-  }).filter((item) => item.position <= item.point).sort((a, b) => a.available - b.available);
+  }).filter((item) => item.position <= item.point && item.quantity > 0).sort((a, b) => a.available - b.available);
 }
 
 app.post("/api/login", (req, res) => {
@@ -281,7 +284,7 @@ app.post("/api/requests/:id/advance", requireUser, (req, res) => {
   if (step.next === "Approved") {
     const free = availableAt(item.part_id, item.station);
     if (free < item.quantity) {
-      return res.status(409).json({ error: "Only " + Math.max(0, free) + " free at " + item.station + ". " + otherStations(item.part_id, item.station) });
+      return res.status(409).json({ error: "Only " + Math.max(0, free) + " free at " + item.station + ". " + otherStations(item.part_id, item.station) + features.alternatesNote(item.part_id, item.station) });
     }
   }
   const moved = transaction(() => {
@@ -399,6 +402,9 @@ app.post("/api/lots/:id/hold", requireUser, requireRole("storekeeper"), (req, re
   if (!lot || !reason) {
     return res.status(400).json({ error: "Check the lot and reason" });
   }
+  if (lot.status !== "Available") {
+    return res.status(409).json({ error: "Only available lots can be held" });
+  }
   db.prepare("UPDATE lots SET status = 'Quarantine', hold_reason = ? WHERE id = ?").run(reason, lot.id);
   res.json({ status: "Quarantine" });
 });
@@ -407,6 +413,15 @@ app.post("/api/lots/:id/release", requireUser, requireRole("supervisor"), (req, 
   const lot = findLot(req.params.id);
   if (!lot) {
     return res.status(404).json({ error: "Lot not found" });
+  }
+  if (!inStation(req, lot.station)) {
+    return res.status(403).json({ error: "This lot belongs to station " + lot.station });
+  }
+  if (lot.status !== "Quarantine") {
+    return res.status(409).json({ error: "Only lots on hold can be released" });
+  }
+  if (features.openSuspect(lot.part_id, lot.lot_number)) {
+    return res.status(409).json({ error: "This lot has an open suspect report. Close the report first." });
   }
   db.prepare("UPDATE lots SET status = 'Available', hold_reason = NULL WHERE id = ?").run(lot.id);
   res.json({ status: "Available" });
@@ -635,6 +650,8 @@ setInterval(() => {
 app.post("/api/admin/backup", requireUser, admin, (req, res) => {
   res.status(201).json({ file: backup() });
 });
+
+features.install(app, { transaction, positiveInteger, text, stations, availableAt, inStation, moveStock, record });
 
 app.use("/api", (req, res) => {
   res.status(404).json({ error: "Not found" });

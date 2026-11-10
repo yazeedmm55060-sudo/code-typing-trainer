@@ -11,7 +11,7 @@ async function api(path, options = {}) {
     },
     body: options.body ? JSON.stringify(options.body) : undefined
   });
-  const data = await response.json();
+  const data = await response.json().catch(() => ({ error: response.status === 413 ? "The file is too large" : "Something went wrong" }));
   if (response.status === 401 && session) {
     location.reload();
   }
@@ -89,7 +89,7 @@ function drawLots(lots) {
         addButton(action, "Count", () => countLot(lot));
       }
     }
-    if (session.role === "supervisor" && lot.status === "Quarantine") {
+    if (session.role === "supervisor" && lot.status === "Quarantine" && lot.station === session.station) {
       addButton(action, "Release", () => run(() => api("/api/lots/" + lot.id + "/release", { method: "POST" })));
     }
     $("lots").append(row);
@@ -439,6 +439,10 @@ $("backupNow").addEventListener("click", () => run(async () => {
 }));
 
 $("logout").addEventListener("click", async () => {
-  await api("/api/logout", { method: "POST" });
+  try {
+    await api("/api/logout", { method: "POST" });
+  } catch (error) {
+    console.error(error);
+  }
   location.reload();
 });

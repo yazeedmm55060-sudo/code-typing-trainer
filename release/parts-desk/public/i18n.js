@@ -1,6 +1,7 @@
 // English / Arabic interface. The page is written in English; this file swaps visible text.
 (() => {
   const AR = {
+    ...(window.PD_AR_EXTRA || {}),
     'Training environment. All records are fictional.': 'بيئة تدريب. جميع السجلات وهمية.',
     '3LINES': 'المسارات الثلاثية الدفاعية', 'Parts Desk': 'مكتب القطع',
     'Sign in': 'تسجيل الدخول', 'Sign out': 'تسجيل الخروج', 'Username': 'اسم المستخدم', 'Password': 'كلمة المرور',
@@ -37,6 +38,7 @@
     'Password changed. Please sign in again.': 'تم تغيير كلمة المرور. سجّل الدخول مرة أخرى.',
   };
   const PATTERNS = [
+    ...(window.PD_PATTERNS_EXTRA || []),
     [/^(\d+) of (\d+) done$/, '$1 من $2 منتهية'], [/^(\d+)h left$/, 'متبقي $1 ساعة'], [/^(\d+)h overdue$/, 'متأخر $1 ساعة'], [/^(\d+)d$/, '$1 يوم'],
     [/^Only (\d+) free at (\w+)\. Other stations - (.+)$/, 'المتاح $1 فقط في $2. المحطات الأخرى: $3'],
     [/^Not enough valid stock at (\w+)$/, 'لا يوجد مخزون صالح كافٍ في $1'], [/^Only a (\w+) can do this step$/, 'هذه الخطوة لدور آخر: $1'],
@@ -101,6 +103,8 @@
   const nativePrompt = window.prompt.bind(window), nativeAlert = window.alert.bind(window);
   window.prompt = (m, d) => nativePrompt(lang === 'ar' ? toAr(m) : m, d);
   window.alert = m => nativeAlert(lang === 'ar' ? toAr(m) : m);
+  const nativeConfirm = window.confirm.bind(window);
+  window.confirm = m => nativeConfirm(lang === 'ar' ? toAr(m) : m);
   const box = document.getElementById('lang');
   if (!box) return;
   box.options[0].textContent = 'English';
