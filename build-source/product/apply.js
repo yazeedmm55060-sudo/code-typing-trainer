@@ -223,6 +223,18 @@ const patches = [
   },
   {
     file: "public/index.html",
+    why: "maintenance tab next to requests",
+    find: '      <button type="button" data-view="viewInventory">Inventory</button>\n',
+    add_before: '      <button type="button" data-view="viewMaint">Maintenance</button>\n'
+  },
+  {
+    file: "public/index.html",
+    why: "maintenance section",
+    find: '    <section id="viewAdmin" class="view" hidden>\n',
+    add_before: fs.readFileSync(path.join(here, "public", "maintenance.html"), "utf8")
+  },
+  {
+    file: "public/index.html",
     why: "alternate hint under the new request form",
     find: '      <button type="submit">Submit request</button>\n    </form>\n',
     add: '    <p id="altHint" class="alt-hint" hidden></p>\n'
@@ -255,7 +267,7 @@ const patches = [
     file: "public/index.html",
     why: "scripts",
     find: '  <script src="i18n.js"></script>\n  <script src="app.js"></script>\n',
-    replace: '  <script src="i18n-extra.js"></script>\n  <script src="i18n.js"></script>\n  <script src="app.js"></script>\n  <script src="features.js"></script>\n'
+    replace: '  <script src="i18n-extra.js"></script>\n  <script src="i18n.js"></script>\n  <script src="app.js"></script>\n  <script src="features.js"></script>\n  <script src="maintenance.js"></script>\n'
   },
   // ----- public/i18n.js -----
   {
@@ -323,6 +335,10 @@ module.exports = function applyProduct(rel) {
   const copies = {
     "features.js": "features.js",
     "sheet-reader.js": "sheet-reader.js",
+    "maintenance.js": "maintenance.js",
+    "public/maintenance.js": "public/maintenance.js",
+    "tests/maintenance.test.js": "tests/maintenance.test.js",
+    "tests/maintenance-ui.js": "tests/maintenance-ui.js",
     "public/features.js": "public/features.js",
     "public/features.css": "public/features.css",
     "public/i18n-extra.js": "public/i18n-extra.js",

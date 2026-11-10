@@ -582,6 +582,9 @@ function install(app, given) {
     });
     res.json({ rows: rows.items.length, valid: ready.length, errors: [], errorCount: 0, imported: ready.length });
   });
+
+  // Sustainment Desk: equipment, work orders, preventive maintenance, tools and authorisations.
+  require("./maintenance").install(app, given);
 }
 
 function openSuspect(partId, lotNumber) {

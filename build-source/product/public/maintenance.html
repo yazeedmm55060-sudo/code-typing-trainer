@@ -1,0 +1,124 @@
+    <section id="viewMaint" class="view" hidden>
+      <h2>Readiness</h2>
+      <section class="stats" id="mxCards"></section>
+      <div class="scroll"><table><thead><tr><th>Customer</th><th>Equipment</th><th>Down</th><th>Degraded</th><th>Availability 30 days</th></tr></thead><tbody id="mxCustomerRows"></tbody></table></div>
+
+      <h2>Work orders</h2>
+      <p id="mxMessage" class="alt-hint" role="status" hidden></p>
+      <form id="mxNewOrder" class="add" hidden>
+        <select id="moAsset" aria-label="Equipment"></select>
+        <select id="moPriority" aria-label="Priority">
+          <option value="Routine">Routine</option>
+          <option value="High">High</option>
+          <option value="Critical">Critical</option>
+        </select>
+        <select id="moKind" aria-label="Work type">
+          <option value="Field">Field</option>
+          <option value="Workshop">Workshop</option>
+        </select>
+        <select id="moAssetStatus" aria-label="Equipment status">
+          <option value="Degraded">Degraded</option>
+          <option value="Down">Down</option>
+          <option value="Operational">Operational</option>
+        </select>
+        <input id="moFault" placeholder="Fault reported" autocomplete="off">
+        <button type="submit">Open work order</button>
+      </form>
+      <form id="mxSubmit" class="add" hidden>
+        <strong id="mxSubmitTitle"></strong>
+        <input id="msFindings" placeholder="What you found" autocomplete="off">
+        <input id="msAction" placeholder="What you did" autocomplete="off">
+        <select id="msTools" multiple size="4" aria-label="Calibrated tools used"></select>
+        <button type="submit">Send to quality</button>
+        <button id="msCancel" type="button" class="quiet">Cancel</button>
+      </form>
+      <form id="mxQa" class="add" hidden>
+        <strong id="mxQaTitle"></strong>
+        <select id="mqDecision" aria-label="Decision">
+          <option value="release">Release equipment</option>
+          <option value="reject">Return to technician</option>
+        </select>
+        <select id="mqAssetStatus" aria-label="Equipment status after release">
+          <option value="Operational">Operational</option>
+          <option value="Degraded">Degraded</option>
+          <option value="Down">Down</option>
+        </select>
+        <input id="mqNote" placeholder="Inspection note" autocomplete="off">
+        <button type="submit">Save quality check</button>
+        <button id="mqCancel" type="button" class="quiet">Cancel</button>
+      </form>
+      <div class="add">
+        <select id="mxOrderFilter" aria-label="Work order filter">
+          <option value="open">Open work orders</option>
+          <option value="all">All work orders</option>
+        </select>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Work order</th><th>Equipment</th><th>Customer</th><th>Priority</th><th>Type</th><th>Status</th><th>Technician</th><th>Due</th><th></th></tr></thead><tbody id="mxOrderRows"></tbody></table></div>
+      <section id="mxDetail" class="card wide" hidden>
+        <h2 id="mxDetailTitle"></h2>
+        <p id="mxDetailInfo"></p>
+        <ol id="mxDetailList"></ol>
+        <div class="scroll" id="mxDetailPartsBox" hidden><table><thead><tr><th>Request</th><th>Part</th><th>Description</th><th>Qty</th><th>Issued</th><th>Status</th></tr></thead><tbody id="mxDetailParts"></tbody></table></div>
+        <button id="mxDetailClose" type="button">Close</button>
+      </section>
+
+      <h2>Preventive maintenance</h2>
+      <form id="mxPmForm" class="add" hidden>
+        <strong id="mxPmTitle"></strong>
+        <input id="mpFindings" placeholder="What you found" autocomplete="off">
+        <select id="mpTools" multiple size="4" aria-label="Calibrated tools used"></select>
+        <button type="submit">Save</button>
+        <button id="mpCancel" type="button" class="quiet">Cancel</button>
+      </form>
+      <div class="scroll"><table><thead><tr><th>Equipment</th><th>Task</th><th>Every</th><th>Last done</th><th>Next due</th><th>State</th><th></th></tr></thead><tbody id="mxPmRows"></tbody></table></div>
+
+      <h2>Equipment</h2>
+      <div class="scroll"><table><thead><tr><th>Tag</th><th>Equipment</th><th>Type</th><th>Customer</th><th>Site</th><th>Station</th><th>Status</th><th>Availability 30 days</th><th>Open work orders</th><th>Next PM</th><th></th></tr></thead><tbody id="mxAssetRows"></tbody></table></div>
+
+      <h2>Tools and calibration</h2>
+      <div class="scroll"><table><thead><tr><th>Tag</th><th>Tool</th><th>Serial</th><th>Station</th><th>Calibration due</th><th>State</th><th></th></tr></thead><tbody id="mxToolRows"></tbody></table></div>
+
+      <h2>Authorisations</h2>
+      <div class="scroll"><table><thead><tr><th>Name</th><th>Station</th><th>Scope</th><th>Expires</th><th>State</th><th></th></tr></thead><tbody id="mxAuthRows"></tbody></table></div>
+
+      <div id="mxAdmin" hidden>
+        <h2>Add equipment</h2>
+        <form id="mxNewAsset" class="add">
+          <input id="eqTag" placeholder="Tag" autocomplete="off">
+          <input id="eqName" placeholder="Equipment name" autocomplete="off">
+          <input id="eqType" placeholder="Equipment type" autocomplete="off" list="mxTypeList">
+          <datalist id="mxTypeList"></datalist>
+          <input id="eqCustomer" placeholder="Customer" autocomplete="off">
+          <input id="eqSite" placeholder="Site" autocomplete="off">
+          <select id="eqStation" aria-label="Station"><option>RUH</option><option>JED</option><option>DMM</option></select>
+          <input id="eqSerial" placeholder="Serial number" autocomplete="off">
+          <button type="submit">Add equipment</button>
+        </form>
+        <h2>Add maintenance plan</h2>
+        <form id="mxNewPlan" class="add">
+          <select id="plAsset" aria-label="Equipment"></select>
+          <input id="plTask" placeholder="Task" autocomplete="off">
+          <input id="plInterval" type="number" min="1" placeholder="Every how many days">
+          <input id="plFirst" type="number" min="1" placeholder="First due in days (optional)">
+          <button type="submit">Add plan</button>
+        </form>
+        <h2>Add tool</h2>
+        <form id="mxNewTool" class="add">
+          <input id="ntTag" placeholder="Tag" autocomplete="off">
+          <input id="ntName" placeholder="Tool name" autocomplete="off">
+          <input id="ntSerial" placeholder="Serial number" autocomplete="off">
+          <select id="ntStation" aria-label="Station"><option>RUH</option><option>JED</option><option>DMM</option></select>
+          <input id="ntInterval" type="number" min="1" placeholder="Calibration every how many days">
+          <input id="ntDue" type="number" min="1" placeholder="Next calibration in days">
+          <button type="submit">Add tool</button>
+        </form>
+        <h2>Grant authorisation</h2>
+        <form id="mxNewAuth" class="add">
+          <select id="nzUser" aria-label="User"></select>
+          <select id="nzScope" aria-label="Scope"></select>
+          <input id="nzDays" type="number" min="1" placeholder="Valid for days">
+          <button type="submit">Grant</button>
+        </form>
+      </div>
+    </section>
+

@@ -19,11 +19,10 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
   let ws;
   try {
     for (let i = 0; i < 80; i++) { try { if ((await fetch(URL + "api/health")).ok) break; } catch {} await sleep(150); }
-    let target; for (let i = 0; i < 80 && !target; i++) { try { target = (await (await fetch("http://127.0.0.1:" + DEBUG + "/json/list")).json()).find((t) => t.type === "page"); } catch {} if (!target) await sleep(250); }
-    ws = new WebSocket(target.webSocketDebuggerUrl); await new Promise((r) => ws.onopen = r);
+    for (let i = 0; i < 80; i++) { try { if ((await fetch("http://127.0.0.1:" + DEBUG + "/json/version")).ok) break; } catch {} await sleep(250); }
     let id = 0; const waiting = new Map(); const answers = []; const dialogs = []; const errors = [];
     const send = (method, params = {}) => new Promise((r) => { const n = ++id; waiting.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
-    ws.onmessage = (m) => {
+    const onMessage = (m) => {
       const d = JSON.parse(m.data);
       if (d.id && waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); return; }
       if (d.method === "Page.javascriptDialogOpening") {
@@ -37,10 +36,21 @@ const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (ex
     const js = async (expression) => { const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }); return r.result?.exceptionDetails ? "EXC " + r.result.exceptionDetails.exception?.description : r.result?.result?.value; };
     const until = async (expression, ms = 4000) => { for (let t = 0; t < ms; t += 100) { if (await js(expression)) return true; await sleep(100); } return false; };
     const settle = () => sleep(500);
-    await send("Page.enable"); await send("Runtime.enable"); await send("DOM.enable");
     const notice = () => js('document.getElementById("notice").textContent');
+    // A fresh tab per person, like separate employees. Headless Chrome stops showing prompts
+    // on one tab after a number of them, which made results depend on timing.
+    let current = null;
+    async function newTab() {
+      if (ws) { try { ws.close(); } catch {} }
+      if (current) { await fetch("http://127.0.0.1:" + DEBUG + "/json/close/" + current).catch(() => {}); }
+      const target = await (await fetch("http://127.0.0.1:" + DEBUG + "/json/new?about:blank", { method: "PUT" })).json();
+      current = target.id;
+      ws = new WebSocket(target.webSocketDebuggerUrl); ws.onmessage = onMessage; await new Promise((r) => ws.onopen = r);
+      await send("Page.enable"); await send("Runtime.enable"); await send("DOM.enable");
+    }
 
     async function signIn(user) {
+      await newTab();
       await send("Page.navigate", { url: URL }); await sleep(300);
       await until('document.readyState === "complete" && !!document.getElementById("login")');
       await js(`document.getElementById("username").value = "${user}"; document.getElementById("password").value = "demo1234"; document.querySelector("#login button[type=submit]").click(); true`);
