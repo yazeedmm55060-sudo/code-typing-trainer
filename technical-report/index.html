@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3LINES · التقرير التقني · يزيد الرشيدي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== الغلاف ===== -->
+  <header class="cover">
+    <div class="container">
+      <div class="cover-top">
+        <div class="lines"><span></span><span></span><span></span></div>
+        <img src="images/logo.png" alt="شعار 3LINES" class="logo">
+      </div>
+      <p class="eyebrow">3LINES · TRAINING &amp; DEVELOPMENT PROGRAM</p>
+      <h1>التقرير التقني</h1>
+      <h2 class="subtitle">تطوير تطبيقات ويب متكاملة</h2>
+      <p class="stack"><code>Node.js · Express 5 · REST API · HTML · CSS · JavaScript</code></p>
+
+      <ul class="meta">
+        <li>المتدرب <strong>يزيد الرشيدي</strong></li>
+        <li>المدرب <strong>خالد السلمان</strong></li>
+        <li>الفترة <strong>5 - 11 نوفمبر 2026</strong></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ===== الأرقام ===== -->
+    <section class="stats">
+      <div class="stat"><span class="num">6,779</span><span class="label">سطرًا برمجيًا</span></div>
+      <div class="stat"><span class="num">17</span><span class="label">نقطة API</span></div>
+      <div class="stat"><span class="num">100%</span><span class="label">نجاح الاختبارات (13 من 13)</span></div>
+      <div class="stat"><span class="num">3</span><span class="label">تطبيقات ويب</span></div>
+      <div class="stat"><span class="num">9</span><span class="label">رموز HTTP معالَجة</span></div>
+      <div class="stat"><span class="num">1</span><span class="label">مكتبة خارجية فقط</span></div>
+    </section>
+
+    <!-- ===== 01 البنية التقنية ===== -->
+    <section class="section">
+      <h2><span class="sec-num">01</span> البنية التقنية</h2>
+      <p>خادم Node.js و Express يقدّم REST API، وثلاث واجهات ويب تتصل به عبر fetch بصيغة JSON، دون أي إطار عمل للواجهة.</p>
+
+      <ul class="chips">
+        <li>Node.js 26</li><li>Express 5</li><li>REST · JSON</li><li>HTML5</li>
+        <li>CSS Grid</li><li>Vanilla JS</li><li>VS Code</li>
+      </ul>
+
+      <h3>مسار الطلب داخل الخادم</h3>
+      <div class="flow" dir="ltr">
+        <span class="method post">POST</span> <span>/api/expenses</span>
+        <span class="arrow">→</span> logger
+        <span class="arrow">→</span> express.static
+        <span class="arrow">→</span> rateLimiter
+        <span class="arrow">→</span> express.json
+        <span class="arrow">→</span> router.post('/')
+        <span class="arrow">→</span> validateExpense()
+        <span class="arrow">→</span> services.create()
+        <span class="arrow">→</span> db.update()
+        <span class="arrow">←</span> <span class="ok">201 Created</span>
+        <div class="flow-error">✕ throw <span class="arrow">→</span> errorHandler <span class="arrow">→</span> { error, details }</div>
+      </div>
+
+      <h3>طبقات الخادم</h3>
+      <table class="layers">
+        <tbody>
+          <tr><th>Routes</th><td><code>src/routes/expenses.js</code></td><td>استقبال الطلب واختيار رمز الحالة</td></tr>
+          <tr><th>Validation</th><td><code>src/validation/expense.js</code></td><td>فحص كل حقل وإرجاع الأخطاء مجمّعة (422)</td></tr>
+          <tr><th>Services</th><td><code>src/services/expenses.js</code></td><td>التصفية والترتيب والتقسيم والتجميع والتصدير</td></tr>
+          <tr><th>Data</th><td><code>src/db.js</code></td><td>حفظ ذرّي في JSON مع طابور يمنع تضارب الكتابة</td></tr>
+          <tr><th>Middleware</th><td><code>src/middleware/*.js</code></td><td>التسجيل، تحديد المعدل، 404، الأخطاء</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== 02 مدير المهام ===== -->
+    <section class="section">
+      <h2><span class="sec-num">02</span> مدير المهام</h2>
+      <p>تطبيق CRUD تأسيسي على المنفذ 3000، بواجهة عربية ولوحة "خلف الكواليس" تعرض كل طلب والدالة التي عالجته.</p>
+      <figure><img src="images/task-manager.jpg" alt="واجهة مدير المهام"></figure>
+
+      <table class="api">
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td><code>/api/tasks · /api/tasks/stats · /api/tasks/:id</code></td><td><span class="code ok">200</span></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/api/tasks</code></td><td><span class="code ok">201</span></td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/api/tasks/:id</code></td><td><span class="code ok">200</span></td></tr>
+          <tr><td><span class="method delete">DELETE</span></td><td><code>/api/tasks/:id</code></td><td><span class="code ok">204</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== 03 متتبع المصاريف ===== -->
+    <section class="section">
+      <h2><span class="sec-num">03</span> متتبع المصاريف</h2>
+      <p>لوحة تحليلية على المنفذ 4000 فوق خادم بطبقات. الرسوم البيانية بـ HTML و CSS فقط، والمبالغ تُجمع بالهللات لتفادي أخطاء الكسور العشرية.</p>
+      <figure><img src="images/expense-dashboard.jpg" alt="لوحة متتبع المصاريف"></figure>
+
+      <h3>نقاط الواجهة البرمجية</h3>
+      <table class="api">
+        <tbody>
+          <tr><td><span class="method get">GET</span></td><td><code>/api/expenses?category&amp;from&amp;to&amp;q&amp;sort&amp;page&amp;limit</code></td><td><span class="code ok">200</span></td></tr>
+          <tr><td><span class="method get">GET</span></td><td><code>/api/expenses/summary · /api/expenses/export.csv</code></td><td><span class="code ok">200</span></td></tr>
+          <tr><td><span class="method post">POST</span></td><td><code>/api/expenses</code></td><td><span class="code ok">201</span></td></tr>
+          <tr><td><span class="method put">PUT</span></td><td><code>/api/expenses/:id · full replace</code></td><td><span class="code ok">200</span></td></tr>
+          <tr><td><span class="method patch">PATCH</span></td><td><code>/api/expenses/:id · partial</code></td><td><span class="code ok">200</span></td></tr>
+          <tr><td><span class="method delete">DELETE</span></td><td><code>/api/expenses/:id</code></td><td><span class="code ok">204</span></td></tr>
+        </tbody>
+      </table>
+
+      <h3>التحقق من البيانات في الخادم</h3>
+      <p>عند إرسال نموذج ناقص يرد الخادم بـ 422 ورسالة لكل حقل، وتعرضها الواجهة تحت الحقل نفسه.</p>
+      <figure><img src="images/validation.jpg" alt="رسائل التحقق تحت الحقول"></figure>
+
+      <div class="split">
+        <div>
+          <h3>جدول بترتيب وترقيم</h3>
+          <p>النقر على عنوان العمود يرسل <code>sort</code> و <code>order</code>، والتنقل بين الصفحات يرسل <code>page</code> و <code>limit</code>. ويرجع الخادم كائن <code>meta</code> يحدد عدد الصفحات.</p>
+        </div>
+        <figure><img src="images/table.jpg" alt="جدول المصاريف مع الترقيم"></figure>
+      </div>
+    </section>
+
+    <!-- ===== 04 الشفافية واختبار الـ API ===== -->
+    <section class="section">
+      <h2><span class="sec-num">04</span> الشفافية واختبار الـ API</h2>
+
+      <div class="split">
+        <div>
+          <h3>لوحة خلف الكواليس</h3>
+          <p>تلتقط كل طلب ترسله الصفحة عبر حدث مخصص <code>api:log</code>، وتعرض:</p>
+          <ul class="dots">
+            <li>الطريقة ورمز الحالة والمدة</li>
+            <li>الملف والدالة التي عالجت الطلب</li>
+            <li>جسم الطلب وجسم الرد</li>
+            <li>الطلبات المتبقية من حد المعدل</li>
+          </ul>
+        </div>
+        <figure class="tall"><img src="images/behind-scenes.jpg" alt="لوحة خلف الكواليس"></figure>
+      </div>
+
+      <div class="split">
+        <div>
+          <h3>ملعب الـ API</h3>
+          <p>أداة اختبار داخل المشروع تشبه Postman، فيها 27 طلبًا جاهزًا منها 11 خطأ متعمّد. وتعرض:</p>
+          <ul class="dots">
+            <li>رمز الحالة ومعناه</li>
+            <li>كل ترويسات الرد، ومنها RateLimit</li>
+            <li>جسم الرد منسّقًا</li>
+            <li>أمر curl مكافئ للطرفية</li>
+          </ul>
+          <p class="note">في الصورة: طلب ببيانات مخالفة في 4 حقول يرجع 422 مع رسالة لكل حقل.</p>
+        </div>
+        <figure class="tall"><img src="images/playground.jpg" alt="ملعب الـ API"></figure>
+      </div>
+    </section>
+
+    <!-- ===== 05 الكود المصدري ===== -->
+    <section class="section">
+      <h2><span class="sec-num">05</span> الكود المصدري</h2>
+      <p>ترتيب الـ middleware في <code>src/app.js</code>، وكل سطر موثّق بشرح. يعمل المشروعان معًا من VS Code بزر F5.</p>
+      <figure><img src="images/source-code.jpg" alt="الكود المصدري في VS Code"></figure>
+
+      <h3>المقاييس</h3>
+      <table class="data">
+        <thead>
+          <tr><th>المؤشر</th><th>مدير المهام</th><th>متتبع المصاريف</th><th>النمو</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>أسطر الخادم</td><td>537</td><td>1,265</td><td class="growth">+136%</td></tr>
+          <tr><td>نقاط API</td><td>7</td><td>10</td><td class="growth">+43%</td></tr>
+          <tr><td>سيناريوهات الاختبار</td><td>17</td><td>27</td><td class="growth">+59%</td></tr>
+          <tr><td>رموز HTTP المعالجة</td><td>7</td><td>9</td><td class="growth">+29%</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== 06 الجودة والأمان ===== -->
+    <section class="section">
+      <h2><span class="sec-num">06</span> الجودة والأمان</h2>
+      <table class="data">
+        <thead>
+          <tr><th>سيناريو الاختبار</th><th>الرمز</th><th>النتيجة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>قائمة مع ترقيم، ملخص، فئات، تصدير CSV</td><td><span class="code ok">200</span></td><td class="pass">4 / 4</td></tr>
+          <tr><td>JSON غير صالح، بلا Content-Type، استعلام خاطئ، PATCH فارغ</td><td><span class="code warn">400</span></td><td class="pass">4 / 4</td></tr>
+          <tr><td>حقول مخالفة، تاريخ مستقبلي، PUT ناقص</td><td><span class="code warn">422</span></td><td class="pass">3 / 3</td></tr>
+          <tr><td>معرّف غير موجود، مسار غير موجود</td><td><span class="code err">404</span></td><td class="pass">2 / 2</td></tr>
+        </tbody>
+      </table>
+
+      <div class="security">
+        <div class="card"><h4>XSS</h4><p>عرض البيانات بـ textContent</p></div>
+        <div class="card"><h4>Rate limiting</h4><p>100 طلب/دقيقة، ثم 429</p></div>
+        <div class="card"><h4>Allow-listing</h4><p>قبول الحقول المعروفة فقط</p></div>
+        <div class="card"><h4>CSV injection</h4><p>تعطيل الصيغ <code dir="ltr">= + - @</code></p></div>
+        <div class="card"><h4>Body limit</h4><p>رفض ما فوق 10kb بـ 413</p></div>
+        <div class="card"><h4>Atomic writes</h4><p>ملف مؤقت ثم إعادة تسمية</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 07 القيمة والخطوات القادمة ===== -->
+    <section class="section">
+      <h2><span class="sec-num">07</span> القيمة والخطوات القادمة</h2>
+
+      <div class="value">
+        <div class="card">
+          <h3>للمتدرب</h3>
+          <ul class="dots">
+            <li>تصميم REST API بخمس طرق HTTP</li>
+            <li>بنية بطبقات ومعالجة أخطاء مركزية</li>
+            <li>تحقق من البيانات وحماية من XSS</li>
+            <li>تتبع الأخطاء بالمصحّح في VS Code</li>
+            <li>توثيق تقني بالإنجليزية (45 مصطلحًا)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>لشركة 3LINES</h3>
+          <ul class="dots">
+            <li>بنية جاهزة لأدوات داخلية: مخزون، صيانة، أوامر عمل</li>
+            <li>77% من ملفات الخادم قابلة لإعادة الاستخدام (تقدير)</li>
+            <li>صفر تكلفة تراخيص، ومكتبة خارجية واحدة</li>
+            <li>كفاءة وطنية ضمن توجه رؤية 2030</li>
+            <li>كود موثّق يسهّل تسليمه لفريق آخر</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>الخطوات القادمة</h3>
+      <ol class="steps">
+        <li><span>01</span> اختبارات آلية</li>
+        <li><span>02</span> قاعدة SQLite</li>
+        <li><span>03</span> تسجيل الدخول</li>
+        <li><span>04</span> أداة صيانة داخلية</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <!-- ===== التوقيع ===== -->
+  <footer>
+    <div class="container">
+      <div class="signature">
+        <div><span>اسم المدرب</span><strong>خالد السلمان</strong></div>
+        <div><span>توقيع المدرب</span><div class="sign-line"></div></div>
+        <div><span>التاريخ</span><strong>11/11/2026</strong></div>
+      </div>
+      <p class="eyebrow">3LINES · TRAINING &amp; DEVELOPMENT PROGRAM</p>
+    </div>
+  </footer>
+
+</body>
+</html>
