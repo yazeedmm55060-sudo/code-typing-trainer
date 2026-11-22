@@ -4,6 +4,7 @@ The user is a trainee at 3Lines (المسارات الثلاثية الدفاع�
 Read `PROGRESS.md` first: it covers what is finished, the file map, the decisions made and what remains.
 
 - Open the trainer: double-click `start-trainer.cmd` (runner on port 5050, Chrome full screen on `three-lines-trainer.html`).
+- On the Mac: double-click `start-trainer.command` (same thing; Node is in `~/.local/bin`). Close its Terminal window to stop the runner.
 - Never edit `three-lines-trainer.html` by hand. Edit `build-source/` and rebuild: `node build-source/assemble.js .`
 - Don't delete `code-typing-trainer.html`; the build reads the Task Board data from it.
 - Tests: the files in `build-source/` (production.test.js, verify.js, chrome-all.js, chrome-typing.js, ...).
