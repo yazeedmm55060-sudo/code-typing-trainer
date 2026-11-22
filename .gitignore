@@ -12,3 +12,6 @@ backups/
 # Logs
 *.log
 .runner-key
+
+# Separate projects live in their own repositories
+ai-hq/

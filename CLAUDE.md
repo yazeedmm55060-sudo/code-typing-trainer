@@ -9,3 +9,4 @@ Read `PROGRESS.md` first: it covers what is finished, the file map, the decision
 - Tests: the files in `build-source/` (production.test.js, verify.js, chrome-all.js, chrome-typing.js, ...).
 - The user hates anything that deletes their typed work without asking. They want VS Code behaviour and real testing of every button.
 - Demo data is fictional. Don't publish anything carrying the company name or logo as a public page.
+- One project per repository. THREE LINES AI HQ lives in its own repo (`yazeedmm55060-sudo/three-lines-ai-hq`, locally `~/three-lines-ai-hq`), not here. Never create a new project inside this repo: make a sibling folder and its own GitHub repo. `.githooks/pre-commit` refuses commits that add an unknown top-level folder or a nested repo; enable it on a new clone with `git config core.hooksPath .githooks`.
