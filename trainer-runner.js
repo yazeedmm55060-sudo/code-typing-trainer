@@ -91,12 +91,36 @@ function safeWrite(target, data) {
 function safeRemove(target) {
   for (let i = 0; i < 8; i++) { try { fs.rmSync(target, { force: true }); return; } catch (e) { pause(60); } }
 }
-function sync(pos) {
+const lessonFiles = [...new Set(fileAt)];
+function contentAt(safe) {
+  const out = {};
+  lessonFiles.forEach(f => { out[f] = ''; });
+  for (let i = 0; i < safe; i++) out[fileAt[i]] += text[i];
+  return out;
+}
+// How far the typed files on disk already are: the furthest stage boundary whose text matches every
+// lesson file exactly. -1 means the files match no boundary (changed by hand), so nothing may overwrite them.
+function diskPos() {
+  const actual = {};
+  for (const f of lessonFiles) { try { actual[f] = fs.readFileSync(path.join(WORK, f), 'utf8'); } catch { actual[f] = null; } }
+  const bounds = [...new Set([...starts, text.length])].sort((a, b) => b - a);
+  for (const b of bounds) {
+    const want = contentAt(b);
+    if (lessonFiles.every(f => (want[f] ? actual[f] === want[f] + '\n' : actual[f] === null || actual[f] === ''))) return b;
+  }
+  return -1;
+}
+// The page sends `known`, the disk position it last heard from this runner. A page that never saw the
+// files (a new browser, cleared storage) cannot shrink them: it gets 409 with the disk position instead.
+function sync(pos, known) {
   const n = Math.max(0, Math.min(Number(pos) || 0, text.length));
   const safe = n >= text.length ? n : starts[stageAt[n]];
-  const out = {};
-  [...new Set(fileAt)].forEach(f => { out[f] = ''; });
-  for (let i = 0; i < safe; i++) out[fileAt[i]] += text[i];
+  const disk = diskPos();
+  if (disk === -1 || (safe < disk && known !== disk)) {
+    log(disk === -1 ? 'Typed files were changed outside the trainer, so they were left as they are.' : 'Kept the typed files: they are ahead of this browser.');
+    return { ok: false, pos: disk };
+  }
+  const out = contentAt(safe);
   fs.mkdirSync(path.join(WORK, 'public'), { recursive: true });
   const marker = path.join(WORK, '.schema-4');
   if (!fs.existsSync(marker)) {
@@ -112,6 +136,7 @@ function sync(pos) {
     else safeRemove(target);
   }
   syncRun();
+  return { ok: true, pos: safe };
 }
 
 let full = null;
@@ -216,6 +241,7 @@ http.createServer((req, res) => {
   const send = (code, obj) => { res.statusCode = code; res.end(JSON.stringify(obj)); };
   const url = new URL(req.url, 'http://localhost');
   if (!allowed(req, url)) return send(403, { error: 'Open the trainer again from start-trainer.cmd' });
+  if (req.method === 'GET' && url.pathname === '/__progress') return send(200, { pos: diskPos() });
   if (req.method === 'GET' && url.pathname === '/__state') return send(200, { running, installing, count: logs.length });
   if (req.method === 'GET' && url.pathname === '/__logs') return send(200, { logs: logs.slice(Number(url.searchParams.get('since')) || 0), count: logs.length, running, installing });
   if (req.method !== 'POST') return send(404, {});
@@ -227,7 +253,7 @@ http.createServer((req, res) => {
     if (url.pathname === '/__run-file') { try { send(200, await runSingleFile(String(data.file))); } catch (e) { send(500, { code: -1, output: e.message }); } return; }
     if (url.pathname === '/__run-full') { try { await inTurn(startFull); send(200, { ok: true, port: FULL_PORT }); } catch (e) { log(e.message); send(500, { error: e.message }); } return; }
     if (url.pathname === '/__stop-full') { await inTurn(stopFull); return send(200, { ok: true }); }
-    if (url.pathname === '/__sync') { try { sync(data.pos); send(200, { ok: true }); } catch (e) { log(e.message); send(500, { error: e.message }); } return; }
+    if (url.pathname === '/__sync') { try { const r = sync(data.pos, data.known); send(r.ok ? 200 : 409, r); } catch (e) { log(e.message); send(500, { error: e.message }); } return; }
     if (url.pathname === '/__api') {
       if (!/^\/api\//.test(String(data.path)) || !['GET', 'POST'].includes(data.method)) return send(400, { error: 'path' });
       try {

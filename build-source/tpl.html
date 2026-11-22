@@ -691,8 +691,19 @@ function preview(){
  if(fullRun&&!cur.backend)return;
  if(!cur.backend){$('preview').hidden=false;$('previewLive').hidden=true;$('pMsg').hidden=true;$('preview').srcdoc=page(cur,st.pos,true)||' ';$('pState').textContent='مشروعك الآن، ويتحدث مع تقدمك';return}
  const s=st.pos>=text.length?'end':stageAt[st.pos];if(s===lastSync)return;lastSync=s;syncRunner()}
+// diskKnown is how far the typed files on disk are, as the runner last reported. A new browser starts
+// from the files instead of from zero, and the runner refuses to shrink files this page has not seen.
+let diskKnown=null;
+function resumeFromDisk(p){if(!(p>st.pos))return false;jump(p);say('كمّلت من ملفاتك المحفوظة: تقدّمك رجع لآخر مرحلة كتبتها');return true}
 async function syncRunner(){
- try{const r=await fetch(RUN+'/__sync?k='+RUN_KEY,{method:'POST',body:JSON.stringify({pos:st.pos})});runnerUp=r.ok}catch(e){runnerUp=false}
+ try{
+  // Only on first contact: later the page is the one moving, and erasing or a confirmed restart may go backwards.
+  if(diskKnown===null){const g=await fetch(RUN+'/__progress?k='+RUN_KEY);if(g.ok){diskKnown=(await g.json()).pos;if(resumeFromDisk(diskKnown))return}}
+  const r=await fetch(RUN+'/__sync?k='+RUN_KEY,{method:'POST',body:JSON.stringify({pos:st.pos,known:diskKnown})});
+  const j=await r.json().catch(()=>({}));
+  if(typeof j.pos==='number')diskKnown=j.pos;
+  if(r.status===409){runnerUp=true;if(resumeFromDisk(j.pos))return;if(j.pos===-1)say('ملفات مشروعك تعدّلت من برا المدرّب، فما لمستها')}
+  else runnerUp=r.ok}catch(e){runnerUp=false}
  liveState();if(runnerUp&&st.pos>=frontAt(cur))setTimeout(()=>{if(cur.backend&&!fullRun)$('previewLive').src='http://localhost:4000/?v='+Date.now()},1400)}
 function liveState(){
  if(fullRun)return;
